@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATCH CENTRE AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1220;color:white;
+ font-family:Arial,sans-serif;padding:18px
+}
+header{padding:15px 0}
+h1{color:#28c994;font-size:27px}
+.sub{color:#9baabd}
+select,input,button{
+ width:100%;padding:14px;margin:8px 0;
+ border-radius:9px;border:1px solid #34445a;
+ background:#192638;color:white;font-size:15px
+}
+button{background:#159c73;border:0;font-weight:bold}
+.card{
+ background:#192638;padding:16px;
+ margin:12px 0;border-radius:12px
+}
+.league{color:#28c994;font-weight:bold}
+.teams{display:flex;justify-content:space-between;
+ gap:12px;margin:18px 0;font-weight:bold}
+.muted{color:#9baabd;font-size:13px}
+#status{color:#f2c66d;margin:12px 0}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚽ MATCH CENTRE AI</h1>
+<div class="sub">Football intelligence & prediction platform</div>
+</header>
+
+<h3>Match Centre</h3>
+
+<select id="league">
+<option value="eng.1">Premier League</option>
+<option value="eng.2">Championship</option>
+<option value="esp.1">La Liga</option>
+<option value="ita.1">Serie A</option>
+<option value="ger.1">Bundesliga</option>
+<option value="fra.1">Ligue 1</option>
+<option value="ucl">Champions League</option>
+<option value="uel">Europa League</option>
+<option value="uecl">Conference League</option>
+<option value="ned.1">Eredivisie</option>
+<option value="por.1">Primeira Liga</option>
+<option value="bra.1">Brazil Serie A</option>
+<option value="usa.1">MLS</option>
+</select>
+
+<input type="date" id="matchDate">
+
+<button onclick="loadMatches()">LOAD MATCHES</button>
+
+<div id="status">Select a competition and load matches.</div>
+<div id="matches"></div>
+
+<script>
+const dateInput=document.getElementById("matchDate");
+dateInput.value=new Date().toISOString().slice(0,10);
+
+async function loadMatches(){
+ const league=document.getElementById("league").value;
+ const date=dateInput.value.replaceAll("-","");
+ const output=document.getElementById("matches");
+ const status=document.getElementById("status");
+
+ output.innerHTML="";
+ status.innerText="Loading matches...";
+
+ try{
+ const url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${league}/scoreboard?dates=${date}`;
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("Data service unavailable");
+ const data=await response.json();
+ const events=data.events||[];
+
+ if(!events.length){
+ status.innerText="No matches found for this competition and date.";
+ return;
+ }
+
+ status.innerText=events.length+" matches found.";
+
+ events.forEach(event=>{
+ const comp=event.competitions?.[0];
+ const teams=comp?.competitors||[];
+ const home=teams.find(t=>t.homeAway==="home");
+ const away=teams.find(t=>t.homeAway==="away");
+ const time=event.date?new Date(event.date).toLocaleString():"Time unavailable";
+
+ if(!home||!away)return;
+
+ const card=document.createElement("div");
+ card.className="card";
+
+ const leagueName=document.createElement("div");
+ leagueName.className="league";
+ leagueName.textContent=data.leagues?.[0]?.name||"FOOTBALL";
+
+ const names=document.createElement("div");
+ names.className="teams";
+ names.textContent=home.team.displayName+"  VS  "+away.team.displayName;
+
+ const details=document.createElement("div");
+ details.className="muted";
+ details.textContent=time+" • "+(event.status?.type?.detail||"Scheduled");
+
+ card.append(leagueName,names,details);
+ output.appendChild(card);
+ });
+ }catch(error){
+ status.innerText="Could not load matches. Check internet or try again later.";
+ }
+}
+</script>
+</body>
+  </html>
+  
