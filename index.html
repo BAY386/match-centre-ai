@@ -1,45 +1,56 @@
-
+<!-- MATCH CENTRE AI UPDATED BUILD: CLICKABLE MATCHES + MATCH-SPECIFIC PREDICTIONS -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
 <title>MATCH CENTRE AI</title>
 <style>
+:root{--bg:#0b1220;--panel:#192638;--panel2:#132033;--green:#28c994;--muted:#9baabd;--line:#34445a}
 *{box-sizing:border-box}
-body{
- margin:0;background:#0b1220;color:white;
- font-family:Arial,sans-serif;padding:18px
-}
-header{padding:15px 0}
-h1{color:#28c994;font-size:27px}
-.sub{color:#9baabd}
-select,input,button{
- width:100%;padding:14px;margin:8px 0;
- border-radius:9px;border:1px solid #34445a;
- background:#192638;color:white;font-size:15px
-}
-button{background:#159c73;border:0;font-weight:bold}
-.card{
- background:#192638;padding:16px;
- margin:12px 0;border-radius:12px
-}
-.league{color:#28c994;font-weight:bold}
-.teams{display:flex;justify-content:space-between;
- gap:12px;margin:18px 0;font-weight:bold}
-.muted{color:#9baabd;font-size:13px}
-#status{color:#f2c66d;margin:12px 0}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif;padding:16px;max-width:900px;margin-inline:auto}
+header{padding:10px 0 18px}
+h1{color:var(--green);font-size:clamp(24px,5vw,32px);margin:8px 0}
+.sub,.muted{color:var(--muted)}
+h2{font-size:21px;margin:8px 0 14px}
+h3{margin:8px 0 12px}
+.panel,.match-card{background:var(--panel);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:16px;margin:12px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid var(--line);background:#192638;color:white;font-size:16px}
+button{background:#159c73;border:0;font-weight:bold;cursor:pointer}
+button:active,.match-card:active{transform:scale(.99)}
+#status{color:#f2c66d;margin:12px 0;min-height:20px}
+.match-card{cursor:pointer;text-align:left;width:100%;display:block;color:#fff}
+.match-card.selected{border:2px solid var(--green);background:#16352f}
+.league{color:var(--green);font-weight:bold;font-size:13px}
+.teams{display:flex;justify-content:space-between;gap:12px;margin:15px 0;font-weight:bold}
+.team{flex:1}
+.team:last-child{text-align:right}
+.match-meta{color:var(--muted);font-size:12px}
+#prediction-engine{display:none}
+#prediction-engine.visible{display:block}
+.selected-title{color:var(--green);font-size:18px;font-weight:bold;margin:8px 0}
+.hint{color:var(--muted);font-size:13px;line-height:1.5}
+.results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.result{background:var(--panel2);padding:12px;border-radius:10px;text-align:center}
+.result strong{display:block;color:var(--green);font-size:20px;margin-top:6px}
+.market-row,.score-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.market-row strong,.score-row strong{color:var(--green)}
+@media(max-width:520px){body{padding:12px}.controls{grid-template-columns:1fr}.results-grid{grid-template-columns:1fr 1fr}.panel{padding:13px}}
 </style>
 </head>
 <body>
-
 <header>
 <h1>⚽ MATCH CENTRE AI</h1>
-<div class="sub">Football intelligence & prediction platform</div>
+<div class="sub">Football intelligence &amp; prediction platform</div>
 </header>
 
-<h3>Match Centre</h3>
-
+<section class="panel">
+<h2>Match Centre</h2>
+<div class="controls">
+<div>
+<label for="league">Competition</label>
 <select id="league">
 <option value="eng.1">Premier League</option>
 <option value="eng.2">Championship</option>
@@ -47,192 +58,163 @@ button{background:#159c73;border:0;font-weight:bold}
 <option value="ita.1">Serie A</option>
 <option value="ger.1">Bundesliga</option>
 <option value="fra.1">Ligue 1</option>
-<option value="ucl">Champions League</option>
-<option value="uel">Europa League</option>
-<option value="uecl">Conference League</option>
+<option value="uefa.champions">Champions League</option>
+<option value="uefa.europa">Europa League</option>
 <option value="ned.1">Eredivisie</option>
 <option value="por.1">Primeira Liga</option>
 <option value="bra.1">Brazil Serie A</option>
 <option value="usa.1">MLS</option>
 </select>
-
+</div>
+<div>
+<label for="matchDate">Match date</label>
 <input type="date" id="matchDate">
-
-<button onclick="loadMatches()">LOAD MATCHES</button>
-
-<div id="status">Select a competition and load matches.</div>
+</div>
+</div>
+<button id="loadButton" type="button">LOAD MATCHES</button>
+<div id="status" role="status">Choose a competition and date, then load matches.</div>
 <div id="matches"></div>
+</section>
+
+<section class="panel" id="prediction-engine">
+<h2>📊 Match-specific statistical prediction</h2>
+<div class="selected-title" id="selectedMatch">Select a match above</div>
+<p class="hint" id="modelNote">Choose a match card to connect its home and away teams to this calculator.</p>
+<div class="controls">
+<div><label for="home-xg">Home expected goals (xG)</label><input id="home-xg" type="number" min="0.1" max="8" step="0.1" value="1.5"></div>
+<div><label for="away-xg">Away expected goals (xG)</label><input id="away-xg" type="number" min="0.1" max="8" step="0.1" value="1.0"></div>
+</div>
+<button id="calculateButton" type="button">CALCULATE PREDICTIONS</button>
+<div id="prediction-results" class="hint">Select a match to begin.</div>
+<p class="hint">Important: until real team statistics are connected, the xG values are editable example estimates, not team-specific data. Predictions are statistical estimates, not guarantees.</p>
+</section>
 
 <script>
 const dateInput=document.getElementById("matchDate");
-dateInput.value=new Date().toISOString().slice(0,10);
+const matchesEl=document.getElementById("matches");
+const statusEl=document.getElementById("status");
+const predictionSection=document.getElementById("prediction-engine");
+const selectedMatchEl=document.getElementById("selectedMatch");
+const homeInput=document.getElementById("home-xg");
+const awayInput=document.getElementById("away-xg");
+let selectedCard=null;
+let currentSelection=null;
+
+// Use the device's local calendar date, avoiding UTC date shifts.
+const now=new Date();
+dateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+
+function poisson(lambda, goals){
+  let p=Math.exp(-lambda);
+  for(let i=1;i<=goals;i++) p*=lambda/i;
+  return p;
+}
+
+function calculate(){
+  const home=Number(homeInput.value), away=Number(awayInput.value);
+  const output=document.getElementById("prediction-results");
+  if(!currentSelection){output.textContent="Please select a match first.";return;}
+  if(!Number.isFinite(home)||!Number.isFinite(away)||home<0.1||away<0.1||home>8||away>8){
+    output.textContent="Enter expected goals between 0.1 and 8.";return;
+  }
+  let win=0,draw=0,lose=0,btts=0,o15=0,o25=0,o35=0,total=0;
+  const scores=[];
+  for(let h=0;h<=15;h++){
+    for(let a=0;a<=15;a++){
+      const p=poisson(home,h)*poisson(away,a);
+      total+=p;
+      if(h>a)win+=p; else if(h===a)draw+=p; else lose+=p;
+      if(h>0&&a>0)btts+=p;
+      if(h+a>=2)o15+=p;
+      if(h+a>=3)o25+=p;
+      if(h+a>=4)o35+=p;
+      scores.push({score:`${h}-${a}`,p});
+    }
+  }
+  const pct=p=>(100*p/total).toFixed(1)+"%";
+  scores.sort((a,b)=>b.p-a.p);
+  output.innerHTML=`
+    <h3>1X2 outcome</h3>
+    <div class="results-grid">
+      <div class="result">Home win<strong>${pct(win)}</strong></div>
+      <div class="result">Draw<strong>${pct(draw)}</strong></div>
+      <div class="result">Away win<strong>${pct(lose)}</strong></div>
+    </div>
+    <h3 style="margin-top:20px">Goals markets</h3>
+    <div class="market-row"><span>Over 1.5 goals</span><strong>${pct(o15)}</strong></div>
+    <div class="market-row"><span>Over 2.5 goals</span><strong>${pct(o25)}</strong></div>
+    <div class="market-row"><span>Over 3.5 goals</span><strong>${pct(o35)}</strong></div>
+    <div class="market-row"><span>Both teams to score</span><strong>${pct(btts)}</strong></div>
+    <h3 style="margin-top:20px">Five most likely exact scores</h3>
+    ${scores.slice(0,5).map(s=>`<div class="score-row"><span>${s.score}</span><strong>${pct(s.p)}</strong></div>`).join("")}
+  `;
+}
+
+function selectMatch(match,card){
+  if(selectedCard)selectedCard.classList.remove("selected");
+  selectedCard=card;
+  selectedCard.classList.add("selected");
+  currentSelection=match;
+  selectedMatchEl.textContent=match.home+" vs "+match.away;
+  predictionSection.classList.add("visible");
+  // These remain transparent placeholder values until team data is integrated.
+  homeInput.value="1.5";
+  awayInput.value="1.0";
+  document.getElementById("modelNote").textContent=
+    "Selected fixture: "+match.home+" (home) vs "+match.away+" (away). The calculator is now linked to this fixture; xG inputs are still example estimates.";
+  document.getElementById("prediction-results").textContent="Press CALCULATE PREDICTIONS to calculate estimates for "+match.home+" vs "+match.away+".";
+  predictionSection.scrollIntoView({behavior:"smooth",block:"start"});
+}
 
 async function loadMatches(){
- const league=document.getElementById("league").value;
- const date=dateInput.value.replaceAll("-","");
- const output=document.getElementById("matches");
- const status=document.getElementById("status");
-
- output.innerHTML="";
- status.innerText="Loading matches...";
-
- try{
- const url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${league}/scoreboard?dates=${date}`;
- const response=await fetch(url);
- if(!response.ok)throw new Error("Data service unavailable");
- const data=await response.json();
- const events=data.events||[];
-
- if(!events.length){
- status.innerText="No matches found for this competition and date.";
- return;
- }
-
- status.innerText=events.length+" matches found.";
-
- events.forEach(event=>{
- const comp=event.competitions?.[0];
- const teams=comp?.competitors||[];
- const home=teams.find(t=>t.homeAway==="home");
- const away=teams.find(t=>t.homeAway==="away");
- const time=event.date?new Date(event.date).toLocaleString():"Time unavailable";
-
- if(!home||!away)return;
-
- const card=document.createElement("div");
- card.className="card";
-
- const leagueName=document.createElement("div");
- leagueName.className="league";
- leagueName.textContent=data.leagues?.[0]?.name||"FOOTBALL";
-
- const names=document.createElement("div");
- names.className="teams";
- names.textContent=home.team.displayName+"  VS  "+away.team.displayName;
-
- const details=document.createElement("div");
- details.className="muted";
- details.textContent=time+" • "+(event.status?.type?.detail||"Scheduled");
-
- card.append(leagueName,names,details);
- output.appendChild(card);
- });
- }catch(error){
- status.innerText="Could not load matches. Check internet or try again later.";
- }
+  const league=document.getElementById("league").value;
+  const date=dateInput.value;
+  if(!date){statusEl.textContent="Please choose a match date.";return;}
+  matchesEl.innerHTML="";
+  statusEl.textContent="Loading matches...";
+  document.getElementById("loadButton").disabled=true;
+  currentSelection=null;selectedCard=null;
+  predictionSection.classList.remove("visible");
+  try{
+    const url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(league)}/scoreboard?dates=${date.replaceAll("-","")}`;
+    const response=await fetch(url);
+    if(!response.ok)throw new Error("Match service returned "+response.status);
+    const data=await response.json();
+    const events=data.events||[];
+    if(!events.length){statusEl.textContent="No matches found for this competition and date.";return;}
+    let count=0;
+    events.forEach(event=>{
+      const comp=event.competitions?.[0];
+      const teams=comp?.competitors||[];
+      const home=teams.find(t=>t.homeAway==="home");
+      const away=teams.find(t=>t.homeAway==="away");
+      if(!home?.team||!away?.team)return;
+      const match={home:home.team.displayName,away:away.team.displayName};
+      const card=document.createElement("button");
+      card.type="button";card.className="match-card";
+      const leagueName=document.createElement("div");
+      leagueName.className="league";
+      leagueName.textContent=data.leagues?.[0]?.name||"FOOTBALL";
+      const names=document.createElement("div");names.className="teams";
+      const homeName=document.createElement("span");homeName.className="team";homeName.textContent=match.home;
+      const awayName=document.createElement("span");awayName.className="team";awayName.textContent=match.away;
+      names.append(homeName,awayName);
+      const details=document.createElement("div");details.className="match-meta";
+      details.textContent=(event.date?new Date(event.date).toLocaleString():"Time unavailable")+" • "+(event.status?.type?.detail||"Scheduled");
+      card.append(leagueName,names,details);
+      card.addEventListener("click",()=>selectMatch(match,card));
+      matchesEl.appendChild(card);count++;
+    });
+    statusEl.textContent=count?count+" matches found. Tap any match to see its prediction.":"No usable fixtures were returned.";
+  }catch(error){
+    statusEl.textContent="Could not load matches. Check your internet connection and try again.";
+  }finally{
+    document.getElementById("loadButton").disabled=false;
+  }
 }
-(function () {
-  const section = document.createElement("section");
-  section.id = "prediction-engine";
-  section.style.cssText =
-    "background:#172536;padding:20px;margin:20px 0;border-radius:15px;color:white;font-family:Arial";
-
-  section.innerHTML = `
-    <h2 style="color:#28c994">⚽ MATCH CENTRE AI</h2>
-    <h3>Statistical Prediction Engine</h3>
-    <p>Enter expected goals for each team.</p>
-
-    <label>Home expected goals</label>
-    <input id="home-xg" type="number" min="0.1" max="8"
-      step="0.1" value="1.5"
-      style="display:block;width:100%;padding:12px;margin:8px 0 15px">
-
-    <label>Away expected goals</label>
-    <input id="away-xg" type="number" min="0.1" max="8"
-      step="0.1" value="1.0"
-      style="display:block;width:100%;padding:12px;margin:8px 0 15px">
-
-    <button id="calculate-prediction"
-      style="width:100%;padding:15px;background:#159d78;
-      color:white;border:0;border-radius:8px;font-weight:bold">
-      CALCULATE PREDICTIONS
-    </button>
-
-    <div id="prediction-results" style="margin-top:20px">
-      Enter expected goals and calculate.
-    </div>
-    <p style="color:#9baabd;font-size:12px">
-      Model estimates only. Accuracy depends on input quality.
-      Probabilities are not guarantees.
-    </p>
-  `;
-
-  document.body.appendChild(section);
-
-  function poisson(lambda, goals) {
-    let result = Math.exp(-lambda);
-    for (let i = 1; i <= goals; i++) {
-      result *= lambda / i;
-    }
-    return result;
-  }
-
-  function calculate() {
-    const home = Number(document.getElementById("home-xg").value);
-    const away = Number(document.getElementById("away-xg").value);
-    const output = document.getElementById("prediction-results");
-
-    if (!Number.isFinite(home) || !Number.isFinite(away) ||
-        home < 0.1 || away < 0.1 || home > 8 || away > 8) {
-      output.textContent = "Enter values between 0.1 and 8.";
-      return;
-    }
-
-    let win = 0, draw = 0, lose = 0;
-    let btts = 0;
-    let over15 = 0, over25 = 0, over35 = 0;
-    let scores = [];
-    let totalMass = 0;
-
-    for (let h = 0; h <= 12; h++) {
-      for (let a = 0; a <= 12; a++) {
-        const p = poisson(home, h) * poisson(away, a);
-        totalMass += p;
-
-        if (h > a) win += p;
-        else if (h === a) draw += p;
-        else lose += p;
-
-        if (h > 0 && a > 0) btts += p;
-        if (h + a > 1) over15 += p;
-        if (h + a > 2) over25 += p;
-        if (h + a > 3) over35 += p;
-
-        scores.push({ score: h + "-" + a, probability: p });
-      }
-    }
-
-    const percent = p =>
-      (100 * p / totalMass).toFixed(1) + "%";
-
-    scores.sort((x, y) => y.probability - x.probability);
-
-    output.innerHTML = `
-      <h3 style="color:#28c994">Prediction Results</h3>
-      <p>🏠 Home win: <b>${percent(win)}</b></p>
-      <p>🤝 Draw: <b>${percent(draw)}</b></p>
-      <p>✈️ Away win: <b>${percent(lose)}</b></p>
-      <hr>
-      <h3>Goals markets</h3>
-      <p>Over 1.5: <b>${percent(over15)}</b></p>
-      <p>Over 2.5: <b>${percent(over25)}</b></p>
-      <p>Over 3.5: <b>${percent(over35)}</b></p>
-      <p>Both teams to score: <b>${percent(btts)}</b></p>
-      <hr>
-      <h3>Most likely exact scores</h3>
-      ${scores.slice(0, 5).map(s =>
-        `<p>${s.score}: <b>${percent(s.probability)}</b></p>`
-      ).join("")}
-    `;
-  }
-
-  document.getElementById("calculate-prediction")
-    .addEventListener("click", calculate);
-
-  calculate();
-})();
-
+document.getElementById("loadButton").addEventListener("click",loadMatches);
+document.getElementById("calculateButton").addEventListener("click",calculate);
 </script>
 </body>
-  </html>
-  
+</html>
+ 
