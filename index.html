@@ -1,4 +1,3 @@
-<!-- MATCH CENTRE AI UPDATED BUILD: CLICKABLE MATCHES + MATCH-SPECIFIC PREDICTIONS -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,66 +9,51 @@
 :root{--bg:#0b1220;--panel:#192638;--panel2:#132033;--green:#28c994;--muted:#9baabd;--line:#34445a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif;padding:16px;max-width:900px;margin-inline:auto}
-header{padding:10px 0 18px}
-h1{color:var(--green);font-size:clamp(24px,5vw,32px);margin:8px 0}
-.sub,.muted{color:var(--muted)}
-h2{font-size:21px;margin:8px 0 14px}
-h3{margin:8px 0 12px}
-.panel,.match-card{background:var(--panel);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:16px;margin:12px 0}
+header{padding:10px 0 18px}h1{color:var(--green);font-size:clamp(24px,5vw,32px);margin:8px 0}
+.sub,.muted,.hint{color:var(--muted)}h2{font-size:21px;margin:8px 0 14px}h3{margin:16px 0 10px}
+.panel,.match-card{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:16px;margin:12px 0}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 select,input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid var(--line);background:#192638;color:white;font-size:16px}
-button{background:#159c73;border:0;font-weight:bold;cursor:pointer}
+button{background:#159c73;border:0;font-weight:bold;cursor:pointer}button:disabled{opacity:.6}
 button:active,.match-card:active{transform:scale(.99)}
 #status{color:#f2c66d;margin:12px 0;min-height:20px}
 .match-card{cursor:pointer;text-align:left;width:100%;display:block;color:#fff}
 .match-card.selected{border:2px solid var(--green);background:#16352f}
 .league{color:var(--green);font-weight:bold;font-size:13px}
 .teams{display:flex;justify-content:space-between;gap:12px;margin:15px 0;font-weight:bold}
-.team{flex:1}
-.team:last-child{text-align:right}
-.match-meta{color:var(--muted);font-size:12px}
-#prediction-engine{display:none}
-#prediction-engine.visible{display:block}
-.selected-title{color:var(--green);font-size:18px;font-weight:bold;margin:8px 0}
-.hint{color:var(--muted);font-size:13px;line-height:1.5}
+.team{flex:1}.team:last-child{text-align:right}.match-meta{color:var(--muted);font-size:12px}
+#prediction-engine{display:none}#prediction-engine.visible{display:block}
+.selected-title{color:var(--green);font-size:19px;font-weight:bold;margin:8px 0}
+.hint{font-size:13px;line-height:1.5}
 .results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .result{background:var(--panel2);padding:12px;border-radius:10px;text-align:center}
 .result strong{display:block;color:var(--green);font-size:20px;margin-top:6px}
 .market-row,.score-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .market-row strong,.score-row strong{color:var(--green)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.statbox{background:var(--panel2);padding:12px;border-radius:10px}
+.statbox strong{display:block;color:var(--green);margin-top:5px}
+.pill{display:inline-block;background:#102f2a;color:var(--green);padding:5px 9px;border-radius:20px;font-size:12px;margin:3px}
+.warning{color:#f2c66d}.good{color:var(--green)}
 @media(max-width:520px){body{padding:12px}.controls{grid-template-columns:1fr}.results-grid{grid-template-columns:1fr 1fr}.panel{padding:13px}}
 </style>
 </head>
 <body>
-<header>
-<h1>⚽ MATCH CENTRE AI</h1>
-<div class="sub">Football intelligence &amp; prediction platform</div>
-</header>
+<header><h1>⚽ MATCH CENTRE AI</h1><div class="sub">Football intelligence &amp; prediction platform</div></header>
 
 <section class="panel">
 <h2>Match Centre</h2>
 <div class="controls">
-<div>
-<label for="league">Competition</label>
+<div><label for="league">Competition</label>
 <select id="league">
-<option value="eng.1">Premier League</option>
-<option value="eng.2">Championship</option>
-<option value="esp.1">La Liga</option>
-<option value="ita.1">Serie A</option>
-<option value="ger.1">Bundesliga</option>
-<option value="fra.1">Ligue 1</option>
-<option value="uefa.champions">Champions League</option>
-<option value="uefa.europa">Europa League</option>
-<option value="ned.1">Eredivisie</option>
-<option value="por.1">Primeira Liga</option>
-<option value="bra.1">Brazil Serie A</option>
-<option value="usa.1">MLS</option>
-</select>
-</div>
-<div>
-<label for="matchDate">Match date</label>
-<input type="date" id="matchDate">
-</div>
+<option value="eng.1">Premier League</option><option value="eng.2">Championship</option>
+<option value="esp.1">La Liga</option><option value="ita.1">Serie A</option>
+<option value="ger.1">Bundesliga</option><option value="fra.1">Ligue 1</option>
+<option value="uefa.champions">Champions League</option><option value="uefa.europa">Europa League</option>
+<option value="ned.1">Eredivisie</option><option value="por.1">Primeira Liga</option>
+<option value="bra.1">Brazil Serie A</option><option value="usa.1">MLS</option>
+</select></div>
+<div><label for="matchDate">Match date</label><input type="date" id="matchDate"></div>
 </div>
 <button id="loadButton" type="button">LOAD MATCHES</button>
 <div id="status" role="status">Choose a competition and date, then load matches.</div>
@@ -77,144 +61,185 @@ button:active,.match-card:active{transform:scale(.99)}
 </section>
 
 <section class="panel" id="prediction-engine">
-<h2>📊 Match-specific statistical prediction</h2>
+<h2>📊 Team-specific statistical prediction</h2>
 <div class="selected-title" id="selectedMatch">Select a match above</div>
-<p class="hint" id="modelNote">Choose a match card to connect its home and away teams to this calculator.</p>
-<div class="controls">
-<div><label for="home-xg">Home expected goals (xG)</label><input id="home-xg" type="number" min="0.1" max="8" step="0.1" value="1.5"></div>
-<div><label for="away-xg">Away expected goals (xG)</label><input id="away-xg" type="number" min="0.1" max="8" step="0.1" value="1.0"></div>
+<p class="hint" id="modelNote">Select a Premier League fixture to analyse its teams.</p>
+<div id="teamStats" class="stats-grid"></div>
+<div class="controls" style="margin-top:12px">
+<div><label for="home-xg">Home expected goals (model)</label><input id="home-xg" type="number" min="0.1" max="5" step="0.05" value="1.5"></div>
+<div><label for="away-xg">Away expected goals (model)</label><input id="away-xg" type="number" min="0.1" max="5" step="0.05" value="1.0"></div>
 </div>
 <button id="calculateButton" type="button">CALCULATE PREDICTIONS</button>
 <div id="prediction-results" class="hint">Select a match to begin.</div>
-<p class="hint">Important: until real team statistics are connected, the xG values are editable example estimates, not team-specific data. Predictions are statistical estimates, not guarantees.</p>
+<p class="hint">Model method: recent results and home/away scoring and conceding averages from the free open-matchday dataset. These are estimates, not guarantees. Missing data is never treated as zero.</p>
 </section>
 
 <script>
-const dateInput=document.getElementById("matchDate");
-const matchesEl=document.getElementById("matches");
-const statusEl=document.getElementById("status");
-const predictionSection=document.getElementById("prediction-engine");
-const selectedMatchEl=document.getElementById("selectedMatch");
-const homeInput=document.getElementById("home-xg");
-const awayInput=document.getElementById("away-xg");
-let selectedCard=null;
-let currentSelection=null;
-
-// Use the device's local calendar date, avoiding UTC date shifts.
+const $=id=>document.getElementById(id);
+const dateInput=$("matchDate"),matchesEl=$("matches"),statusEl=$("status");
+const predictionSection=$("prediction-engine"),selectedMatchEl=$("selectedMatch");
+const homeInput=$("home-xg"),awayInput=$("away-xg");
+const DATA_URL="https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv";
+let selectedCard=null,currentSelection=null,leagueRows=[],leagueAverage={home:1.45,away:1.15};
 const now=new Date();
 dateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 
-function poisson(lambda, goals){
-  let p=Math.exp(-lambda);
-  for(let i=1;i<=goals;i++) p*=lambda/i;
-  return p;
+function parseCSV(text){
+ const rows=[];let row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i],n=text[i+1];
+  if(quoted){if(c==='"'&&n==='"'){field+='"';i++;}else if(c==='"'){quoted=false;}else field+=c;}
+  else if(c==='"')quoted=true;
+  else if(c===","){row.push(field);field="";}
+  else if(c==="\n"){row.push(field);if(row.some(v=>v!==""))rows.push(row);row=[];field="";}
+  else if(c!=="\r")field+=c;
+ }
+ if(field!==""||row.length){row.push(field);rows.push(row);}
+ const headers=rows.shift()||[];
+ return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));
 }
-
+function teamKey(name){
+ let s=String(name||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+ const aliases={
+  "manchester city":"man city","manchester united":"man utd","leeds united":"leeds",
+  "nottingham forest":"nott m forest","nott m forest":"nott m forest",
+  "tottenham hotspur":"spurs","tottenham":"spurs","newcastle united":"newcastle",
+  "west ham united":"west ham","brighton and hove albion":"brighton",
+  "wolverhampton wanderers":"wolves","wolverhampton":"wolves"
+ };
+ return aliases[s]||s;
+}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:null;}
+function teamMatches(team){
+ const key=teamKey(team);
+ return leagueRows.filter(r=>teamKey(r.home)===key||teamKey(r.away)===key);
+}
+function teamProfile(team,venue,cutoff){
+ const key=teamKey(team);
+ const played=leagueRows.filter(r=>r.date<cutoff&&
+  (venue==="home"?teamKey(r.home)===key:venue==="away"?teamKey(r.away)===key:(teamKey(r.home)===key||teamKey(r.away)===key)))
+  .sort((a,b)=>b.date.localeCompare(a.date));
+ const recent=played.slice(0,5);
+ const goalsFor=[],goalsAgainst=[];
+ played.forEach(r=>{
+  const isHome=teamKey(r.home)===key;
+  const gf=num(isHome?r.ft_home:r.ft_away),ga=num(isHome?r.ft_away:r.ft_home);
+  if(gf!==null&&ga!==null){goalsFor.push(gf);goalsAgainst.push(ga);}
+ });
+ const recentGF=[],recentGA=[],form=[];
+ recent.forEach(r=>{
+  const isHome=teamKey(r.home)===key;
+  const gf=num(isHome?r.ft_home:r.ft_away),ga=num(isHome?r.ft_away:r.ft_home);
+  if(gf===null||ga===null)return;
+  recentGF.push(gf);recentGA.push(ga);form.push(gf>ga?"W":gf===ga?"D":"L");
+ });
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ return {played:played.length,venueCount:goalsFor.length,avgFor:avg(goalsFor),avgAgainst:avg(goalsAgainst),
+  recentCount:recent.length,recentFor:avg(recentGF),recentAgainst:avg(recentGA),form:form.join(" ")||"No recent results"};
+}
+function getLeagueAverages(cutoff){
+ const rows=leagueRows.filter(r=>r.date<cutoff);
+ const h=rows.map(r=>num(r.ft_home)).filter(v=>v!==null),a=rows.map(r=>num(r.ft_away)).filter(v=>v!==null);
+ const avg=x=>x.length?x.reduce((p,c)=>p+c,0)/x.length:null;
+ return {home:avg(h)||1.45,away:avg(a)||1.15};
+}
+function average(values,fallback){const valid=values.filter(v=>v!==null&&Number.isFinite(v));return valid.length?valid.reduce((a,b)=>a+b,0)/valid.length:fallback;}
+function expectedGoals(homeTeam,awayTeam,cutoff){
+ const hp=teamProfile(homeTeam,"home",cutoff),ap=teamProfile(awayTeam,"away",cutoff);
+ const hOverall=teamProfile(homeTeam,"all",cutoff),aOverall=teamProfile(awayTeam,"all",cutoff);
+ const homeAttack=hp.avgFor??hOverall.avgFor??leagueAverage.home;
+ const awayDefence=ap.avgAgainst??aOverall.avgAgainst??leagueAverage.home;
+ const awayAttack=ap.avgFor??aOverall.avgFor??leagueAverage.away;
+ const homeDefence=hp.avgAgainst??hOverall.avgAgainst??leagueAverage.away;
+ const homeRecent= hOverall.recentFor??homeAttack, awayRecentAgainst=aOverall.recentAgainst??awayDefence;
+ const awayRecent= aOverall.recentFor??awayAttack, homeRecentAgainst=hOverall.recentAgainst??homeDefence;
+ const hxg=average([homeAttack,awayDefence,homeRecent,awayRecentAgainst],leagueAverage.home);
+ const axg=average([awayAttack,homeDefence,awayRecent,homeRecentAgainst],leagueAverage.away);
+ return {home:Math.max(.2,Math.min(4.5,hxg*.55+leagueAverage.home*.15+homeAttack*.30)),
+         away:Math.max(.2,Math.min(4.5,axg*.55+leagueAverage.away*.15+awayAttack*.30)),hp,ap,hOverall,aOverall};
+}
+function formText(team,p){return `${team}: ${p.form} (${p.recentCount} latest matches)`;}
+function poisson(lambda,goals){let p=Math.exp(-lambda);for(let i=1;i<=goals;i++)p*=lambda/i;return p;}
 function calculate(){
-  const home=Number(homeInput.value), away=Number(awayInput.value);
-  const output=document.getElementById("prediction-results");
-  if(!currentSelection){output.textContent="Please select a match first.";return;}
-  if(!Number.isFinite(home)||!Number.isFinite(away)||home<0.1||away<0.1||home>8||away>8){
-    output.textContent="Enter expected goals between 0.1 and 8.";return;
-  }
-  let win=0,draw=0,lose=0,btts=0,o15=0,o25=0,o35=0,total=0;
-  const scores=[];
-  for(let h=0;h<=15;h++){
-    for(let a=0;a<=15;a++){
-      const p=poisson(home,h)*poisson(away,a);
-      total+=p;
-      if(h>a)win+=p; else if(h===a)draw+=p; else lose+=p;
-      if(h>0&&a>0)btts+=p;
-      if(h+a>=2)o15+=p;
-      if(h+a>=3)o25+=p;
-      if(h+a>=4)o35+=p;
-      scores.push({score:`${h}-${a}`,p});
-    }
-  }
-  const pct=p=>(100*p/total).toFixed(1)+"%";
-  scores.sort((a,b)=>b.p-a.p);
-  output.innerHTML=`
-    <h3>1X2 outcome</h3>
-    <div class="results-grid">
-      <div class="result">Home win<strong>${pct(win)}</strong></div>
-      <div class="result">Draw<strong>${pct(draw)}</strong></div>
-      <div class="result">Away win<strong>${pct(lose)}</strong></div>
-    </div>
-    <h3 style="margin-top:20px">Goals markets</h3>
-    <div class="market-row"><span>Over 1.5 goals</span><strong>${pct(o15)}</strong></div>
-    <div class="market-row"><span>Over 2.5 goals</span><strong>${pct(o25)}</strong></div>
-    <div class="market-row"><span>Over 3.5 goals</span><strong>${pct(o35)}</strong></div>
-    <div class="market-row"><span>Both teams to score</span><strong>${pct(btts)}</strong></div>
-    <h3 style="margin-top:20px">Five most likely exact scores</h3>
-    ${scores.slice(0,5).map(s=>`<div class="score-row"><span>${s.score}</span><strong>${pct(s.p)}</strong></div>`).join("")}
-  `;
+ if(!currentSelection)return;
+ const home=Number(homeInput.value),away=Number(awayInput.value),output=$("prediction-results");
+ if(!Number.isFinite(home)||!Number.isFinite(away)||home<.1||away<.1||home>5||away>5){output.textContent="Enter expected goals between 0.1 and 5.";return;}
+ let win=0,draw=0,lose=0,btts=0,o15=0,o25=0,o35=0,total=0;const scores=[];
+ for(let h=0;h<=15;h++)for(let a=0;a<=15;a++){
+  const p=poisson(home,h)*poisson(away,a);total+=p;
+  if(h>a)win+=p;else if(h===a)draw+=p;else lose+=p;
+  if(h>0&&a>0)btts+=p;if(h+a>=2)o15+=p;if(h+a>=3)o25+=p;if(h+a>=4)o35+=p;
+  scores.push({score:`${h}-${a}`,p});
+ }
+ const pct=p=>(100*p/total).toFixed(1)+"%";scores.sort((a,b)=>b.p-a.p);
+ output.innerHTML=`<h3>1X2 outcome</h3><div class="results-grid">
+ <div class="result">Home win<strong>${pct(win)}</strong></div><div class="result">Draw<strong>${pct(draw)}</strong></div>
+ <div class="result">Away win<strong>${pct(lose)}</strong></div></div>
+ <h3>Goals markets</h3>
+ <div class="market-row"><span>Over 1.5 goals</span><strong>${pct(o15)}</strong></div>
+ <div class="market-row"><span>Over 2.5 goals</span><strong>${pct(o25)}</strong></div>
+ <div class="market-row"><span>Over 3.5 goals</span><strong>${pct(o35)}</strong></div>
+ <div class="market-row"><span>Both teams to score</span><strong>${pct(btts)}</strong></div>
+ <h3>Five most likely exact scores</h3>${scores.slice(0,5).map(s=>`<div class="score-row"><span>${s.score}</span><strong>${pct(s.p)}</strong></div>`).join("")}`;
 }
-
 function selectMatch(match,card){
-  if(selectedCard)selectedCard.classList.remove("selected");
-  selectedCard=card;
-  selectedCard.classList.add("selected");
-  currentSelection=match;
-  selectedMatchEl.textContent=match.home+" vs "+match.away;
-  predictionSection.classList.add("visible");
-  // These remain transparent placeholder values until team data is integrated.
-  homeInput.value="1.5";
-  awayInput.value="1.0";
-  document.getElementById("modelNote").textContent=
-    "Selected fixture: "+match.home+" (home) vs "+match.away+" (away). The calculator is now linked to this fixture; xG inputs are still example estimates.";
-  document.getElementById("prediction-results").textContent="Press CALCULATE PREDICTIONS to calculate estimates for "+match.home+" vs "+match.away+".";
-  predictionSection.scrollIntoView({behavior:"smooth",block:"start"});
+ if(selectedCard)selectedCard.classList.remove("selected");
+ selectedCard=card;card.classList.add("selected");currentSelection=match;
+ selectedMatchEl.textContent=match.home+" vs "+match.away;predictionSection.classList.add("visible");
+ const cutoff=(match.date||dateInput.value).slice(0,10);
+ if(document.getElementById("league").value!=="eng.1"){
+  $("modelNote").textContent="Match selection works, but this first team-statistics release currently supports the Premier League only. Choose Premier League to use team-specific data.";
+  $("teamStats").innerHTML="";homeInput.value="1.5";awayInput.value="1.0";
+ }else{
+  const model=expectedGoals(match.home,match.away,cutoff);
+  homeInput.value=model.home.toFixed(2);awayInput.value=model.away.toFixed(2);
+  const h=model.hOverall,a=model.aOverall;
+  $("modelNote").textContent=`Team-specific estimates built from ${h.played} ${match.home} and ${a.played} ${match.away} prior league matches. Recent form and venue scoring/conceding are included.`;
+  $("teamStats").innerHTML=`<div class="statbox"><b>${match.home}</b><span class="pill">HOME</span><div class="hint">${formText(match.home,h)}</div><strong>${h.avgFor===null?"—":h.avgFor.toFixed(2)} scored / match</strong><div class="hint">${h.avgAgainst===null?"—":h.avgAgainst.toFixed(2)} conceded / match</div></div>
+  <div class="statbox"><b>${match.away}</b><span class="pill">AWAY</span><div class="hint">${formText(match.away,a)}</div><strong>${a.avgFor===null?"—":a.avgFor.toFixed(2)} scored / match</strong><div class="hint">${a.avgAgainst===null?"—":a.avgAgainst.toFixed(2)} conceded / match</div></div>`;
+ }
+ $("prediction-results").textContent="Team-specific expected goals are loaded. Press CALCULATE PREDICTIONS.";
+ predictionSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
-
+async function loadTeamData(){
+ if(leagueRows.length)return;
+ const response=await fetch(DATA_URL,{cache:"no-store"});
+ if(!response.ok)throw new Error("Could not download Premier League statistics ("+response.status+").");
+ const text=await response.text();leagueRows=parseCSV(text).filter(r=>r.date&&num(r.ft_home)!==null&&num(r.ft_away)!==null);
+ if(!leagueRows.length)throw new Error("The statistics file contained no completed matches.");
+}
 async function loadMatches(){
-  const league=document.getElementById("league").value;
-  const date=dateInput.value;
-  if(!date){statusEl.textContent="Please choose a match date.";return;}
-  matchesEl.innerHTML="";
-  statusEl.textContent="Loading matches...";
-  document.getElementById("loadButton").disabled=true;
-  currentSelection=null;selectedCard=null;
-  predictionSection.classList.remove("visible");
-  try{
-    const url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(league)}/scoreboard?dates=${date.replaceAll("-","")}`;
-    const response=await fetch(url);
-    if(!response.ok)throw new Error("Match service returned "+response.status);
-    const data=await response.json();
-    const events=data.events||[];
-    if(!events.length){statusEl.textContent="No matches found for this competition and date.";return;}
-    let count=0;
-    events.forEach(event=>{
-      const comp=event.competitions?.[0];
-      const teams=comp?.competitors||[];
-      const home=teams.find(t=>t.homeAway==="home");
-      const away=teams.find(t=>t.homeAway==="away");
-      if(!home?.team||!away?.team)return;
-      const match={home:home.team.displayName,away:away.team.displayName};
-      const card=document.createElement("button");
-      card.type="button";card.className="match-card";
-      const leagueName=document.createElement("div");
-      leagueName.className="league";
-      leagueName.textContent=data.leagues?.[0]?.name||"FOOTBALL";
-      const names=document.createElement("div");names.className="teams";
-      const homeName=document.createElement("span");homeName.className="team";homeName.textContent=match.home;
-      const awayName=document.createElement("span");awayName.className="team";awayName.textContent=match.away;
-      names.append(homeName,awayName);
-      const details=document.createElement("div");details.className="match-meta";
-      details.textContent=(event.date?new Date(event.date).toLocaleString():"Time unavailable")+" • "+(event.status?.type?.detail||"Scheduled");
-      card.append(leagueName,names,details);
-      card.addEventListener("click",()=>selectMatch(match,card));
-      matchesEl.appendChild(card);count++;
-    });
-    statusEl.textContent=count?count+" matches found. Tap any match to see its prediction.":"No usable fixtures were returned.";
-  }catch(error){
-    statusEl.textContent="Could not load matches. Check your internet connection and try again.";
-  }finally{
-    document.getElementById("loadButton").disabled=false;
-  }
+ const league=$("league").value,date=dateInput.value;
+ if(!date){statusEl.textContent="Please choose a match date.";return;}
+ matchesEl.innerHTML="";statusEl.textContent="Loading fixtures...";
+ $("loadButton").disabled=true;currentSelection=null;selectedCard=null;predictionSection.classList.remove("visible");
+ try{
+  if(league==="eng.1"){statusEl.textContent="Loading fixtures and Premier League team statistics...";await loadTeamData();}
+  const url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(league)}/scoreboard?dates=${date.replaceAll("-","")}`;
+  const response=await fetch(url);if(!response.ok)throw new Error("Fixture service returned "+response.status);
+  const data=await response.json(),events=data.events||[];
+  if(!events.length){statusEl.textContent="No matches found for this competition and date.";return;}
+  let count=0;
+  events.forEach(event=>{
+   const comp=event.competitions?.[0],teams=comp?.competitors||[];
+   const home=teams.find(t=>t.homeAway==="home"),away=teams.find(t=>t.homeAway==="away");
+   if(!home?.team||!away?.team)return;
+   const match={home:home.team.displayName,away:away.team.displayName,date:event.date||date};
+   const card=document.createElement("button");card.type="button";card.className="match-card";
+   const leagueName=document.createElement("div");leagueName.className="league";leagueName.textContent=data.leagues?.[0]?.name||"FOOTBALL";
+   const names=document.createElement("div");names.className="teams";
+   const hn=document.createElement("span");hn.className="team";hn.textContent=match.home;
+   const an=document.createElement("span");an.className="team";an.textContent=match.away;names.append(hn,an);
+   const details=document.createElement("div");details.className="match-meta";details.textContent=(event.date?new Date(event.date).toLocaleString():"Time unavailable")+" • "+(event.status?.type?.detail||"Scheduled");
+   card.append(leagueName,names,details);card.addEventListener("click",()=>selectMatch(match,card));matchesEl.appendChild(card);count++;
+  });
+  statusEl.textContent=count?count+" matches found. Tap a match for its team-specific analysis.":"No usable fixtures were returned.";
+  if(league==="eng.1")leagueAverage=getLeagueAverages(date);
+ }catch(error){statusEl.textContent="Could not load data: "+error.message+" Check your internet connection and try again.";}
+ finally{$("loadButton").disabled=false;}
 }
-document.getElementById("loadButton").addEventListener("click",loadMatches);
-document.getElementById("calculateButton").addEventListener("click",calculate);
+$("loadButton").addEventListener("click",loadMatches);
+$("calculateButton").addEventListener("click",calculate);
 </script>
 </body>
 </html>
- 
