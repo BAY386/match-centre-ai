@@ -111,8 +111,56 @@ function calculate(){
  <p class="hint">Corner estimates use available match corner counts from the recent results dataset. Other markets remain unavailable until verified statistics are supported. No values have been invented.</p>`;
 }
 function parseCSV(text){const rows=[];let row=[],field="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}else if(c===","&&!quoted){row.push(field);field="";}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(field);if(row.some(v=>v!==""))rows.push(row);row=[];field="";}else field+=c;}if(field.length||row.length){row.push(field);rows.push(row);}const headers=rows.shift()||[];return rows.map(values=>{const obj={};headers.forEach((h,i)=>obj[h]=values[i]??"");return obj;});}
-function norm(name){let s=(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const aliases={"manchester city":"man city","manchester united":"man utd","tottenham hotspur":"spurs","tottenham":"spurs","nottingham forest":"nott'm forest","nott forest":"nott'm forest","west ham united":"west ham","wolverhampton wanderers":"wolves","leicester city":"leicester","newcastle united":"newcastle","brighton and hove albion":"brighton","sheffield united":"sheffield utd","paris saint-germain":"paris sg","atletico madrid":"atletico","athletic club":"athletic bilbao","inter milan":"inter"};s=s.replace(/[.'’]/g,"").replace(/\s+/g," ").trim();return aliases[s]||s;}
-function teamRows(rows,team){const key=norm(team);return rows.filter(r=>norm(r.home)===key||norm(r.away)===key).filter(r=>r.ft_home!==""&&r.ft_away!=="").sort((a,b)=>(a.date||"").localeCompare(b.date||""));}
+function norm(name){
+ let s=(name||"").toString().toLowerCase()
+ .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+ .replace(/&/g," and ")
+ .replace(/[.'’]/g,"")
+ .replace(/[^a-z0-9]+/g," ")
+ .replace(/\s+/g," ").trim();
+
+ const aliases={
+ "manchester city":"man city",
+ "manchester united":"man utd",
+ "nottingham forest":"nottm forest",
+ "nott forest":"nottm forest",
+ "coventry city":"coventry",
+ "ipswich town":"ipswich",
+ "hull city":"hull",
+ "afc bournemouth":"bournemouth",
+ "brighton and hove albion":"brighton",
+ "brighton hove albion":"brighton",
+ "tottenham hotspur":"spurs",
+ "tottenham":"spurs",
+ "west ham united":"west ham",
+ "wolverhampton wanderers":"wolves",
+ "leicester city":"leicester",
+ "newcastle united":"newcastle",
+ "sheffield united":"sheffield utd",
+ "fc barcelona":"barcelona",
+ "rc celta de vigo":"celta",
+ "celta de vigo":"celta",
+ "rc celta":"celta",
+ "atletico de madrid":"atletico",
+ "atletico madrid":"atletico",
+ "athletic club":"athletic bilbao",
+ "athletic bilbao":"athletic bilbao",
+ "rcd espanyol de barcelona":"espanyol",
+ "espanyol barcelona":"espanyol",
+ "real sociedad san sebastian":"real sociedad",
+ "real betis seville":"real betis",
+ "ca osasuna":"osasuna",
+ "valencia cf":"valencia",
+ "villarreal cf":"villarreal",
+ "getafe cf":"getafe",
+ "deportivo alaves":"alaves",
+ "malaga cf":"malaga",
+ "inter milan":"inter",
+ "paris saint germain":"paris sg"
+ };
+
+ return aliases[s]||s;
+ }function teamRows(rows,team){const key=norm(team);return rows.filter(r=>norm(r.home)===key||norm(r.away)===key).filter(r=>r.ft_home!==""&&r.ft_away!=="").sort((a,b)=>(a.date||"").localeCompare(b.date||""));}
 function average(values){return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;}
 function teamMetrics(rows,team,venue){const all=teamRows(rows,team),selected=venue==="all"?all:all.filter(r=>venue==="home"?norm(r.home)===norm(team):norm(r.away)===norm(team)),sample=(selected.length>=2?selected:all).slice(-8);if(!sample.length)return null;const scored=sample.map(r=>Number(norm(r.home)===norm(team)?r.ft_home:r.ft_away)),conceded=sample.map(r=>Number(norm(r.home)===norm(team)?r.ft_away:r.ft_home));return {gf:average(scored),ga:average(conceded),n:sample.length,split:selected.length>=2};}
 function cornerMetric(rows,team,side){
