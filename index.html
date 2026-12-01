@@ -1,362 +1,225 @@
-<!-- MATCH CENTRE AI: TEAM-SPECIFIC xG + GOALS MARKETS BUILD -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220">
 <title>MATCH CENTRE AI</title>
 <style>
-:root{--bg:#0b1220;--panel:#192638;--panel2:#132033;--green:#28c994;--muted:#9baabd;--line:#34445a}
+:root{--bg:#0b1220;--panel:#192638;--panel2:#132033;--green:#28c994;--muted:#9baabd;--line:#34445a;--amber:#f2c66d}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif;padding:16px;max-width:900px;margin-inline:auto}
-header{padding:10px 0 18px}
-h1{color:var(--green);font-size:clamp(24px,5vw,32px);margin:8px 0}
-.sub,.muted,.hint{color:var(--muted)}
-h2{font-size:21px;margin:8px 0 14px}
-h3{margin:8px 0 12px}
-.panel,.match-card{background:var(--panel);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:16px;margin:12px 0}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif;padding:14px;max-width:960px;margin-inline:auto}
+header{padding:8px 0 16px}h1{color:var(--green);font-size:clamp(25px,6vw,34px);margin:8px 0}
+h2{font-size:20px;margin:5px 0 14px}h3{font-size:16px;margin:20px 0 9px;color:#d9f7ed}
+.sub,.muted,.hint{color:var(--muted)}.hint{font-size:12px;line-height:1.5}
+.panel,.match-card{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px;margin:12px 0}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-select,input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid var(--line);background:#192638;color:white;font-size:16px}
-button{background:#159c73;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}
-button:active,.match-card:active{transform:scale(.99)}
-#status{color:#f2c66d;margin:12px 0;min-height:20px}
-.match-card{cursor:pointer;text-align:left;width:100%;display:block;color:#fff}
-.match-card.selected{border:2px solid var(--green);background:#16352f}
-.league{color:var(--green);font-weight:bold;font-size:13px}
-.teams{display:flex;justify-content:space-between;gap:12px;margin:15px 0;font-weight:bold}
-.team{flex:1}.team:last-child{text-align:right}
-.match-meta{color:var(--muted);font-size:12px}
-#prediction-engine{display:none}
-#prediction-engine.visible{display:block}
-.selected-title{color:var(--green);font-size:18px;font-weight:bold;margin:8px 0}
-.hint{font-size:13px;line-height:1.5}
-.results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.result{background:var(--panel2);padding:12px;border-radius:10px;text-align:center}
-.result strong{display:block;color:var(--green);font-size:20px;margin-top:6px}
-.market-row,.score-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-.market-row strong,.score-row strong{color:var(--green);text-align:right}
-.market-group{background:var(--panel2);border-radius:10px;padding:10px 12px;margin:9px 0}
-.market-group h4{margin:2px 0 6px;color:var(--green);font-size:14px}
-.xg-note{padding:10px;background:var(--panel2);border-radius:9px;margin:10px 0}
-input[readonly]{border-color:#238b6c;color:#8ce5c5}
-@media(max-width:520px){body{padding:12px}.controls{grid-template-columns:1fr}.results-grid{grid-template-columns:1fr 1fr}.panel{padding:13px}}
+select,input,button{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid var(--line);background:#192638;color:white;font-size:15px}
+button{background:#159c73;border:0;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}
+#status{color:var(--amber);margin:10px 0;min-height:20px}
+.match-card{display:block;text-align:left;color:#fff;cursor:pointer}.match-card.selected{border:2px solid var(--green);background:#16352f}
+.league{color:var(--green);font-weight:bold;font-size:12px}.teams{display:flex;justify-content:space-between;gap:10px;margin:13px 0;font-weight:bold}.team{flex:1}.team:last-child{text-align:right}.match-meta{font-size:11px;color:var(--muted)}
+#prediction-engine{display:none}#prediction-engine.visible{display:block}.selected-title{color:var(--green);font-size:18px;font-weight:bold;margin:8px 0}
+.results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.result{background:var(--panel2);padding:11px;border-radius:9px;text-align:center;font-size:13px}.result strong{display:block;color:var(--green);font-size:19px;margin-top:5px}
+.market-row,.score-row{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}.market-row strong,.score-row strong{color:var(--green);white-space:nowrap}
+.note{background:var(--panel2);border-left:3px solid var(--amber);padding:10px;border-radius:7px;margin:9px 0;font-size:12px;color:var(--muted);line-height:1.5}
+.tag{display:inline-block;background:#203a3a;color:#9af0d1;border-radius:20px;padding:4px 8px;font-size:11px;margin:3px}
+@media(max-width:540px){body{padding:10px}.controls{grid-template-columns:1fr}.results-grid{grid-template-columns:1fr 1fr}.panel{padding:12px}}
 </style>
 </head>
 <body>
-<header>
-<h1>⚽ MATCH CENTRE AI</h1>
-<div class="sub">Football intelligence &amp; team-specific prediction platform</div>
-</header>
+<header><h1>⚽ MATCH CENTRE AI</h1><div class="sub">Football intelligence &amp; team-specific statistical predictions</div></header>
+
 <section class="panel">
 <h2>Match Centre</h2>
 <div class="controls">
-  <div>
-    <label for="league">Competition</label>
-    <select id="league">
-      <option value="eng.1">Premier League</option>
-      <option value="eng.2">Championship</option>
-      <option value="esp.1">La Liga</option>
-      <option value="ita.1">Serie A</option>
-      <option value="ger.1">Bundesliga</option>
-      <option value="fra.1">Ligue 1</option>
-      <option value="uefa.champions">Champions League</option>
-      <option value="uefa.europa">Europa League</option>
-      <option value="ned.1">Eredivisie</option>
-      <option value="por.1">Primeira Liga</option>
-      <option value="bra.1">Brazil Serie A</option>
-      <option value="usa.1">MLS</option>
-    </select>
-  </div>
-  <div>
-    <label for="matchDate">Match date</label>
-    <input type="date" id="matchDate">
-  </div>
+ <div><label for="league">Competition</label><select id="league">
+  <option value="eng.1">Premier League</option><option value="eng.2">Championship</option><option value="esp.1">La Liga</option>
+  <option value="ita.1">Serie A</option><option value="ger.1">Bundesliga</option><option value="fra.1">Ligue 1</option>
+  <option value="uefa.champions">Champions League</option><option value="uefa.europa">Europa League</option>
+  <option value="ned.1">Eredivisie</option><option value="por.1">Primeira Liga</option><option value="bra.1">Brazil Serie A</option><option value="usa.1">MLS</option>
+ </select></div>
+ <div><label for="matchDate">Match date</label><input type="date" id="matchDate"></div>
 </div>
-<button id="loadButton" type="button">LOAD MATCHES</button>
-<div id="status" role="status">Choose a competition and date, then load matches.</div>
-<div id="matches"></div>
+<button id="loadButton">LOAD MATCHES</button><div id="status" role="status">Choose a competition and date, then load matches.</div><div id="matches"></div>
 </section>
+
 <section class="panel" id="prediction-engine">
-<h2>📊 Match-specific statistical prediction</h2>
+<h2>📊 Match-specific prediction centre</h2>
 <div class="selected-title" id="selectedMatch">Select a match above</div>
-<p class="hint" id="modelNote">Choose a match card. The engine will calculate xG from each team's recent results.</p>
 <div class="controls">
-  <div><label for="home-xg">Home expected goals (xG)</label><input id="home-xg" type="number" min="0.1" max="8" step="0.1" value="" placeholder="Loading team data…" readonly></div>
-  <div><label for="away-xg">Away expected goals (xG)</label><input id="away-xg" type="number" min="0.1" max="8" step="0.1" value="" placeholder="Loading team data…" readonly></div>
+ <div><label>Home expected goals (xG)</label><input id="home-xg" readonly placeholder="Waiting for team data"></div>
+ <div><label>Away expected goals (xG)</label><input id="away-xg" readonly placeholder="Waiting for team data"></div>
 </div>
-<div class="xg-note hint" id="xg-source">Select a fixture to load team-specific statistics.</div>
-<button id="calculateButton" type="button" disabled>CALCULATE PREDICTIONS</button>
+<div class="note" id="dataSource">Select a fixture to load available historical statistics.</div>
+<button id="calculateButton" disabled>CALCULATE ALL PREDICTIONS</button>
 <div id="prediction-results" class="hint">Select a match to begin.</div>
-<p class="hint">Model: recent team goals scored and conceded, with home/away splits where available. Markets are probability estimates from an independent Poisson score model, not guarantees.</p>
+<p class="hint">Predictions are statistical estimates based on available historical data, not guarantees or betting advice.</p>
 </section>
-<footer class="hint" style="padding:8px 2px 20px">
-Historical results: <a href="https://github.com/oladeeayo/open-matchday" target="_blank" rel="noopener" style="color:#28c994">Open-Matchday</a> (free daily CSV data; attribution). Fixtures: ESPN public scoreboard.
-</footer>
+<footer class="hint">Historical results and match statistics: <a href="https://github.com/oladeeayo/open-matchday" target="_blank" rel="noopener" style="color:#28c994">Open-Matchday</a>. Fixtures: ESPN public scoreboard. Missing source values are treated as unavailable, never as zero.</footer>
+
 <script>
-const dateInput=document.getElementById("matchDate");
-const matchesEl=document.getElementById("matches");
-const statusEl=document.getElementById("status");
-const predictionSection=document.getElementById("prediction-engine");
-const selectedMatchEl=document.getElementById("selectedMatch");
-const homeInput=document.getElementById("home-xg");
-const awayInput=document.getElementById("away-xg");
-const calculateButton=document.getElementById("calculateButton");
-const xgSource=document.getElementById("xg-source");
-let selectedCard=null;
-let currentSelection=null;
-let predictionToken=0;
+const $=id=>document.getElementById(id);
+const dateInput=$("matchDate"),matchesEl=$("matches"),statusEl=$("status");
+const predictionSection=$("prediction-engine"),homeInput=$("home-xg"),awayInput=$("away-xg");
+const calculateButton=$("calculateButton");
 const DATASET={
- "eng.1":"ENG_1_premier-league",
- "eng.2":"ENG_2_championship",
- "esp.1":"ESP_1_la-liga",
- "ita.1":"ITA_1_serie-a",
- "ger.1":"GER_1_bundesliga",
- "fra.1":"FRA_1_ligue-1",
- "uefa.champions":"UEFA_1_champions-league",
- "uefa.europa":"UEFA_2_europa-league",
- "ned.1":"NED_1_eredivisie",
- "por.1":"POR_1_primeira-liga",
- "bra.1":"BRA_1_serie-a",
- "usa.1":"USA_1_mls"
+ "eng.1":"ENG_1_premier-league","eng.2":"ENG_2_championship","esp.1":"ESP_1_la-liga",
+ "ita.1":"ITA_1_serie-a","ger.1":"GER_1_bundesliga","fra.1":"FRA_1_ligue-1",
+ "uefa.champions":"UEFA_1_champions-league","uefa.europa":"UEFA_2_europa-league",
+ "ned.1":"NED_1_eredivisie","por.1":"POR_1_primeira-liga","bra.1":"BRA_1_serie-a","usa.1":"USA_1_mls"
 };
-const SEASON="2627";
 const DATA_BASE="https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/";
-const now=new Date();
-dateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
-function poisson(lambda,goals){
- let p=Math.exp(-lambda);
- for(let i=1;i<=goals;i++)p*=lambda/i;
- return p;
+const SEASON="2627";
+let selectedCard=null,currentSelection=null,loadedRows=[],predictionToken=0;
+const now=new Date();dateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+
+function poisson(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
+function parseCSV(t){
+ const rows=[];let row=[],field="",q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];if(c==='"'){if(q&&t[i+1]==='"'){field+='"';i++}else q=!q}
+ else if(c===","&&!q){row.push(field);field=""}
+ else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&t[i+1]==="\n")i++;row.push(field);if(row.some(v=>v!==""))rows.push(row);row=[];field=""}
+ else field+=c}
+ if(field.length||row.length){row.push(field);rows.push(row)}
+ const headers=rows.shift()||[];return rows.map(a=>{const o={};headers.forEach((h,i)=>o[h]=(a[i]??"").trim());return o})
 }
-function calculate(){
- const home=Number(homeInput.value),away=Number(awayInput.value);
- const output=document.getElementById("prediction-results");
- if(!currentSelection){output.textContent="Please select a match first.";return;}
- if(!Number.isFinite(home)||!Number.isFinite(away)||home<0.1||away<0.1||home>8||away>8){
-   output.textContent="Team statistics have not loaded yet. Please wait or select the match again.";return;
- }
- let win=0,draw=0,lose=0,bttsYes=0,bttsNo=0,total=0;
- const maxGoals=15,scoreMatrix=[],scores=[];
- for(let h=0;h<=maxGoals;h++){
-   for(let a=0;a<=maxGoals;a++){
-     const p=poisson(home,h)*poisson(away,a);
-     total+=p;
-     if(h>a)win+=p;else if(h===a)draw+=p;else lose+=p;
-     if(h>0&&a>0)bttsYes+=p;else bttsNo+=p;
-     scoreMatrix.push({h,a,p});
-     scores.push({score:`${h}-${a}`,p});
-   }
- }
- // All markets and combinations are summed from the same joint score matrix.
- // This avoids multiplying marginal probabilities as if correlated events were independent.
- const eventProbability=fn=>scoreMatrix.reduce((sum,s)=>sum+(fn(s)?s.p:0),0)/total;
- const pct=p=>(100*p).toFixed(1)+"%";
- const goalOver=n=>eventProbability(s=>s.h+s.a>n);
- const goalUnder=n=>eventProbability(s=>s.h+s.a<n+1);
- const combo=[
-  ["Home win + Over 1.5",s=>s.h>s.a&&s.h+s.a>=2],
-  ["Draw + Under 3.5",s=>s.h===s.a&&s.h+s.a<=3],
-  ["Away win + Over 1.5",s=>s.a>s.h&&s.h+s.a>=2],
-  ["Double chance 1X + Over 1.5",s=>s.h>=s.a&&s.h+s.a>=2],
-  ["Double chance X2 + Over 1.5",s=>s.a>=s.h&&s.h+s.a>=2],
-  ["BTTS Yes + Over 2.5",s=>s.h>0&&s.a>0&&s.h+s.a>=3],
-  ["BTTS Yes + Over 1.5",s=>s.h>0&&s.a>0&&s.h+s.a>=2],
-  ["Home win + BTTS Yes",s=>s.h>s.a&&s.h>0&&s.a>0]
- ];
- scores.sort((a,b)=>b.p-a.p);
- output.innerHTML=`
-   <h3>1X2 outcome</h3>
-   <div class="results-grid">
-     <div class="result">Home win<strong>${pct(win/total)}</strong></div>
-     <div class="result">Draw<strong>${pct(draw/total)}</strong></div>
-     <div class="result">Away win<strong>${pct(lose/total)}</strong></div>
-   </div>
-   <div class="market-group">
-    <h4>Both Teams To Score</h4>
-    <div class="market-row"><span>BTTS — Yes</span><strong>${pct(bttsYes/total)}</strong></div>
-    <div class="market-row"><span>BTTS — No</span><strong>${pct(bttsNo/total)}</strong></div>
-   </div>
-   <div class="market-group">
-    <h4>Over / Under Total Goals</h4>
-    ${[0.5,1.5,2.5,3.5,4.5].map(line=>{
-      const n=Math.floor(line);
-      return `<div class="market-row"><span>Over ${line}</span><strong>${pct(goalOver(n))}</strong></div>
-      <div class="market-row"><span>Under ${line}</span><strong>${pct(goalUnder(n))}</strong></div>`;
-    }).join("")}
-   </div>
-   <div class="market-group">
-    <h4>Combined Predictions</h4>
-    ${combo.map(([label,fn])=>`<div class="market-row"><span>${label}</span><strong>${pct(eventProbability(fn))}</strong></div>`).join("")}
-   </div>
-   <h3 style="margin-top:20px">Five most likely exact scores</h3>
-   ${scores.slice(0,5).map(s=>`<div class="score-row"><span>${s.score}</span><strong>${pct(s.p/total)}</strong></div>`).join("")}
- `;
-}
-// CSV parser handles quoted commas and escaped quote characters.
-function parseCSV(text){
- const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<text.length;i++){
-   const c=text[i];
-   if(c==='"'){
-     if(quoted&&text[i+1]==='"'){field+='"';i++;}
-     else quoted=!quoted;
-   }else if(c===","&&!quoted){row.push(field);field="";}
-   else if((c==="\n"||c==="\r")&&!quoted){
-     if(c==="\r"&&text[i+1]==="\n")i++;
-     row.push(field);if(row.some(v=>v!==""))rows.push(row);
-     row=[];field="";
-   }else field+=c;
- }
- if(field.length||row.length){row.push(field);rows.push(row);}
- const headers=rows.shift()||[];
- return rows.map(values=>{
-   const obj={};headers.forEach((h,i)=>obj[h]=values[i]??"");return obj;
- });
-}
-function norm(name){
- let s=(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const aliases={
-   "manchester city":"man city","manchester united":"man utd",
-   "tottenham hotspur":"spurs","tottenham":"spurs",
-   "nottingham forest":"nott'm forest","nott forest":"nott'm forest",
-   "west ham united":"west ham","wolverhampton wanderers":"wolves",
-   "leicester city":"leicester","newcastle united":"newcastle",
-   "brighton and hove albion":"brighton","sheffield united":"sheffield utd",
-   "paris saint-germain":"paris sg","atletico madrid":"atletico",
-   "athletic club":"athletic bilbao","inter milan":"inter"
- };
- s=s.replace(/[.'’]/g,"").replace(/\s+/g," ").trim();
+function norm(n){
+ let s=(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.'’]/g,"").replace(/\s+/g," ").trim();
+ const aliases={"manchester city":"man city","manchester united":"man utd","tottenham hotspur":"spurs","tottenham":"spurs","nottingham forest":"nottm forest","west ham united":"west ham","wolverhampton wanderers":"wolves","newcastle united":"newcastle","brighton and hove albion":"brighton","paris saint-germain":"paris sg","atletico madrid":"atletico","athletic club":"athletic bilbao","inter milan":"inter"};
  return aliases[s]||s;
 }
-function teamRows(rows,team){
- const key=norm(team);
- return rows.filter(r=>norm(r.home)===key||norm(r.away)===key)
-   .filter(r=>r.ft_home!==""&&r.ft_away!=="")
-   .sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+function teamRows(rows,team){const k=norm(team);return rows.filter(r=>(norm(r.home)===k||norm(r.away)===k)&&r.ft_home!==""&&r.ft_away!=="").sort((a,b)=>(a.date||"").localeCompare(b.date||""))}
+function avg(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
+function num(v){return v!==undefined&&v!==null&&String(v).trim()!==""&&Number.isFinite(Number(v))?Number(v):null}
+function metricRows(rows,team,venue="all"){
+ const all=teamRows(rows,team),sel=venue==="all"?all:all.filter(r=>venue==="home"?norm(r.home)===norm(team):norm(r.away)===norm(team));
+ return (sel.length>=2?sel:all).slice(-8);
 }
-function average(values){
- return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+function goalsMetric(rows,team,venue){
+ const sample=metricRows(rows,team,venue);if(!sample.length)return null;
+ const home=sample.map(r=>norm(r.home)===norm(team));
+ const gf=sample.map((r,i)=>Number(home[i]?r.ft_home:r.ft_away));
+ const ga=sample.map((r,i)=>Number(home[i]?r.ft_away:r.ft_home));
+ return {gf:avg(gf),ga:avg(ga),n:sample.length};
 }
-function teamMetrics(rows,team,venue){
- const all=teamRows(rows,team);
- const selected=venue==="all"?all:all.filter(r=>venue==="home"?norm(r.home)===norm(team):norm(r.away)===norm(team));
- const sample=(selected.length>=2?selected:all).slice(-8);
- if(!sample.length)return null;
- const scored=sample.map(r=>Number(norm(r.home)===norm(team)?r.ft_home:r.ft_away));
- const conceded=sample.map(r=>Number(norm(r.home)===norm(team)?r.ft_away:r.ft_home));
- return {gf:average(scored),ga:average(conceded),n:sample.length,split:selected.length>=2};
+function clamp(v,min=.15,max=4.5){return Math.max(min,Math.min(max,v))}
+function pct(v){return (100*v).toFixed(1)+"%"}
+function eventProb(matrix,fn){let p=0;for(const s of matrix)if(fn(s.h,s.a))p+=s.p;return p}
+function rowAvg(rows,team,field,venue="all"){
+ const sample=metricRows(rows,team,venue),k=norm(team),vals=[];
+ sample.forEach(r=>{const isHome=norm(r.home)===k;const v=num(r[(isHome?"home_":"away_")+field]);if(v!==null)vals.push(v)});
+ return vals.length>=2?{value:avg(vals),n:vals.length}:null;
 }
-function clampXG(value){return Math.max(0.2,Math.min(4.5,value));}
-async function loadTeamXG(match,league,token){
- homeInput.value="";awayInput.value="";
- homeInput.placeholder="Loading…";awayInput.placeholder="Loading…";
- calculateButton.disabled=true;
- xgSource.textContent="Loading recent results for both teams…";
- document.getElementById("modelNote").textContent=
-   "Getting recent results for "+match.home+" and "+match.away+" to calculate separate home and away xG.";
- const folder=DATASET[league];
- if(!folder){
-   xgSource.textContent="Historical results are not mapped for this competition yet.";
-   homeInput.placeholder="No data";awayInput.placeholder="No data";return;
- }
- const url=DATA_BASE+folder+"/results_"+SEASON+".csv";
+function sideAverage(rows,team,field,half=null){
+ const f=half?field+"_"+half:field;return rowAvg(rows,team,f,"all");
+}
+function teamStatsHTML(label,homeStat,awayStat,unit){
+ const a=homeStat?homeStat.value.toFixed(1)+" ("+homeStat.n+" games)":"Insufficient data";
+ const b=awayStat?awayStat.value.toFixed(1)+" ("+awayStat.n+" games)":"Insufficient data";
+ return `<div class="market-row"><span>${label} — ${currentSelection.home}</span><strong>${a}${homeStat?" "+unit:""}</strong></div><div class="market-row"><span>${label} — ${currentSelection.away}</span><strong>${b}${awayStat?" "+unit:""}</strong></div>`;
+}
+function poissonOver(mean,line){
+ if(!Number.isFinite(mean)||mean<0)return null;
+ let cumulative=0;for(let k=0;k<=Math.floor(line);k++)cumulative+=poisson(mean,k);
+ return Math.max(0,Math.min(1,1-cumulative));
+}
+function statMarkets(title,homeStat,awayStat,lines){
+ if(!homeStat||!awayStat)return `<div class="note">Total ${title.toLowerCase()} markets unavailable: both teams need sufficient historical records.</div>`;
+ const mean=homeStat.value+awayStat.value;
+ return `<div class="market-row"><span>Projected combined ${title.toLowerCase()}</span><strong>${mean.toFixed(1)}</strong></div>`+
+ lines.map(line=>`<div class="market-row"><span>Over ${line} ${title.toLowerCase()}</span><strong>${pct(poissonOver(mean,line))}</strong></div>`).join("");
+}
+function buildPredictions(){
+ const h=Number(homeInput.value),a=Number(awayInput.value),out=$("prediction-results");
+ if(!currentSelection||!Number.isFinite(h)||!Number.isFinite(a)){out.textContent="Team data is not available for this match yet.";return}
+ const matrix=[];let total=0,win=0,draw=0,away=0;
+ for(let x=0;x<=15;x++)for(let y=0;y<=15;y++){const p=poisson(h,x)*poisson(a,y);matrix.push({h:x,a:y,p});total+=p;if(x>y)win+=p;else if(x===y)draw+=p;else away+=p}
+ matrix.forEach(s=>s.p/=total);
+ const prob=f=>pct(eventProb(matrix,f));
+ const over=n=>prob((x,y)=>x+y>n),under=n=>prob((x,y)=>x+y<n+1);
+ const btts=prob((x,y)=>x>0&&y>0);
+ const combos=[
+ ["Home win + Over 1.5", (x,y)=>x>y&&x+y>=2],
+ ["Draw + Under 3.5",(x,y)=>x===y&&x+y<=3],
+ ["Away win + Over 1.5",(x,y)=>y>x&&x+y>=2],
+ ["Double chance 1X + Over 1.5",(x,y)=>x>=y&&x+y>=2],
+ ["Double chance X2 + Over 1.5",(x,y)=>y>=x&&x+y>=2],
+ ["BTTS Yes + Over 2.5",(x,y)=>x>0&&y>0&&x+y>=3],
+ ["BTTS Yes + Over 1.5",(x,y)=>x>0&&y>0&&x+y>=2],
+ ["Home win + BTTS Yes",(x,y)=>x>y&&x>0&&y>0]
+ ];
+ const scores=[...matrix].sort((x,y)=>y.p-x.p).slice(0,5);
+ const sections=[];
+ sections.push(`<h3>1X2 match result</h3><div class="results-grid"><div class="result">Home win<strong>${pct(win)}</strong></div><div class="result">Draw<strong>${pct(draw)}</strong></div><div class="result">Away win<strong>${pct(away)}</strong></div></div>`);
+ sections.push(`<h3>Goals — Over / Under</h3>${[0,1,2,3,4].map(n=>`<div class="market-row"><span>Over ${n+.5} goals</span><strong>${over(n)}</strong></div><div class="market-row"><span>Under ${n+.5} goals</span><strong>${under(n)}</strong></div>`).join("")}`);
+ sections.push(`<h3>Both teams to score</h3><div class="market-row"><span>BTTS Yes</span><strong>${pct(btts)}</strong></div><div class="market-row"><span>BTTS No</span><strong>${pct(1-eventProb(matrix,(x,y)=>x>0&&y>0))}</strong></div>`);
+ sections.push(`<h3>Combined markets</h3>${combos.map(c=>`<div class="market-row"><span>${c[0]}</span><strong>${prob(c[1])}</strong></div>`).join("")}`);
+ sections.push(`<h3>Five most likely exact scores</h3>${scores.map(s=>`<div class="score-row"><span>${s.h} - ${s.a}</span><strong>${pct(s.p)}</strong></div>`).join("")}`);
+ // Half-time stats: use historical half-time goal averages only where both teams have enough data.
+ const halfStats=(team,side)=>{const k=norm(team),vals=[];loadedRows.filter(r=>norm(r.home)===k||norm(r.away)===k).filter(r=>r.ht_home!==""&&r.ht_away!=="").slice(-8).forEach(r=>{const home=norm(r.home)===k;vals.push(Number(home?r.ht_home:r.ht_away))});return vals.length>=2?{value:avg(vals),n:vals.length}:null};
+ const hHT=halfStats(currentSelection.home),aHT=halfStats(currentSelection.away);
+ const hFull=goalsMetric(loadedRows,currentSelection.home,"home"),aFull=goalsMetric(loadedRows,currentSelection.away,"away");
+ const hSecond=hFull&&hHT?Math.max(0,hFull.gf-hHT.value):null,aSecond=aFull&&aHT?Math.max(0,aFull.gf-aHT.value):null;
+ sections.push(`<h3>First-half goals</h3><div class="market-row"><span>${currentSelection.home} first-half goals</span><strong>${hHT?hHT.value.toFixed(2)+" ("+hHT.n+" HT records)":"Insufficient data"}</strong></div><div class="market-row"><span>${currentSelection.away} first-half goals</span><strong>${aHT?aHT.value.toFixed(2)+" ("+aHT.n+" HT records)":"Insufficient data"}</strong></div>${hHT&&aHT?statMarkets("first-half goals",hHT,aHT,[0.5,1.5,2.5,3.5]):'<div class="note">First-half goal markets need enough half-time score records for both teams.</div>'}`);
+ const h2=hSecond===null?null:{value:hSecond,n:hHT?.n||0},a2=aSecond===null?null:{value:aSecond,n:aHT?.n||0};
+ sections.push(`<h3>Second-half goals</h3><div class="market-row"><span>${currentSelection.home} second-half goals</span><strong>${hSecond===null?"Insufficient data":hSecond.toFixed(2)}</strong></div><div class="market-row"><span>${currentSelection.away} second-half goals</span><strong>${aSecond===null?"Insufficient data":aSecond.toFixed(2)}</strong></div>${h2&&a2?statMarkets("second-half goals",h2,a2,[0.5,1.5,2.5,3.5]):'<div class="note">Second-half goal markets need full-time and half-time scores for both teams.</div>'}<div class="note">Half-specific goal markets use historical team averages with a Poisson approximation; limited samples can make estimates less reliable.</div>`);
+ // Corners, cards and shots: show only real populated values from the source CSV.
+ const addStat=(title,field,unit="",lines=[])=>{
+   const hs=rowAvg(loadedRows,currentSelection.home,field),as=rowAvg(loadedRows,currentSelection.away,field);
+   sections.push(`<h3>${title}</h3>${teamStatsHTML(title,hs,as,unit)}${!hs&&!as?'<div class="note">Historical data unavailable for this competition or these teams.</div>':''}${lines.length?statMarkets(title,hs,as,lines):''}`);
+ };
+ addStat("Corners per match","corners","",[7.5,8.5,9.5,10.5,11.5,12.5]);
+ addStat("Yellow cards per match","yellow","",[2.5,3.5,4.5,5.5]);
+ addStat("Shots on target per match","target","",[5.5,6.5,7.5,8.5,9.5]);
+ // Red cards and total shots are separate where source fields exist.
+ addStat("Red cards per match","red");
+ addStat("Total shots per match","shots","",[18.5,20.5,22.5,24.5,26.5]);
+ const addHalfCorner=(title,field)=>{
+   const hs=rowAvg(loadedRows,currentSelection.home,field),as=rowAvg(loadedRows,currentSelection.away,field);
+   sections.push(`<h3>${title}</h3>${teamStatsHTML(title,hs,as,"")}${!hs&&!as?'<div class="note">Half-specific corner records are not available for this sample.</div>':''}`);
+ };
+ addHalfCorner("First-half corners","corners_1h");addHalfCorner("Second-half corners","corners_2h");
+ sections.push(`<div class="note">Data coverage varies by league and season. Corners, cards, shots and half-specific records are shown as historical per-match averages only when the source contains enough observations. They are not probability predictions. Blank source fields are not treated as zero.</div>`);
+ out.innerHTML=sections.join("");
+}
+async function loadTeamData(match,league,token){
+ homeInput.value="";awayInput.value="";calculateButton.disabled=true;loadedRows=[];
+ $("dataSource").textContent="Loading historical results and available match statistics…";
+ const folder=DATASET[league];if(!folder){$("dataSource").textContent="No historical dataset mapping for this competition.";return}
  try{
-   const response=await fetch(url,{cache:"no-store"});
-   if(!response.ok)throw new Error("Results CSV unavailable ("+response.status+")");
-   const rows=parseCSV(await response.text());
-   if(token!==predictionToken)return;
-   const homeHome=teamMetrics(rows,match.home,"home");
-   const awayAway=teamMetrics(rows,match.away,"away");
-   const homeAll=teamMetrics(rows,match.home,"all");
-   const awayAll=teamMetrics(rows,match.away,"all");
-   if(!homeAll||!awayAll)throw new Error("Recent results for one or both teams were not found in this competition's data.");
-   const hAttack=homeHome?.gf??homeAll.gf;
-   const hDefence=homeHome?.ga??homeAll.ga;
-   const aAttack=awayAway?.gf??awayAll.gf;
-   const aDefence=awayAway?.ga??awayAll.ga;
-   const homeXG=clampXG((hAttack+aDefence)/2);
-   const awayXG=clampXG((aAttack+hDefence)/2);
-   if(token!==predictionToken)return;
-   homeInput.value=homeXG.toFixed(2);
-   awayInput.value=awayXG.toFixed(2);
-   homeInput.placeholder="";awayInput.placeholder="";
-   calculateButton.disabled=false;
-   const homeSample=homeHome?.split?homeHome.n:homeAll.n;
-   const awaySample=awayAway?.split?awayAway.n:awayAll.n;
-   xgSource.textContent=
-     "Auto-filled from "+homeSample+" recent "+(homeHome?.split?"home":"overall")+" matches for "+match.home+
-     " and "+awaySample+" recent "+(awayAway?.split?"away":"overall")+" matches for "+match.away+
-     ". Source: Open-Matchday 2026/27 results.";
-   document.getElementById("modelNote").textContent=
-     "Team-specific estimate: "+match.home+" attack vs "+match.away+" defence, and "+match.away+" attack vs "+match.home+" defence.";
-   calculate();
- }catch(error){
-   if(token!==predictionToken)return;
-   homeInput.placeholder="Data unavailable";awayInput.placeholder="Data unavailable";
-   xgSource.textContent=error.message+" Check the connection or try another competition/date.";
-   document.getElementById("modelNote").textContent="The match is selected, but the historical team data could not be loaded. No generic xG values have been inserted.";
- }
+  const res=await fetch(DATA_BASE+folder+"/results_"+SEASON+".csv",{cache:"no-store"});
+  if(!res.ok)throw new Error("Historical dataset not available ("+res.status+").");
+  const rows=parseCSV(await res.text());if(token!==predictionToken)return;loadedRows=rows;
+  const hh=goalsMetric(rows,match.home,"home"),aa=goalsMetric(rows,match.away,"away");
+  const hAll=goalsMetric(rows,match.home,"all"),aAll=goalsMetric(rows,match.away,"all");
+  if(!hAll||!aAll)throw new Error("Recent results for one or both teams were not found.");
+  const hx=clamp(((hh||hAll).gf+(aa||aAll).ga)/2),ax=clamp(((aa||aAll).gf+(hh||hAll).ga)/2);
+  homeInput.value=hx.toFixed(2);awayInput.value=ax.toFixed(2);calculateButton.disabled=false;
+  $("dataSource").textContent="Team-specific xG calculated from up to 8 recent matches per team. Additional statistics depend on available source records. Dataset: Open-Matchday "+SEASON+".";
+  buildPredictions();
+ }catch(e){if(token!==predictionToken)return;$("dataSource").textContent=e.message+" No default values have been inserted."; $("prediction-results").innerHTML='<div class="note">Predictions unavailable because the required historical team data could not be loaded. Try another match or competition.</div>'}
 }
 function selectMatch(match,card,league){
- if(selectedCard)selectedCard.classList.remove("selected");
- selectedCard=card;selectedCard.classList.add("selected");
- currentSelection=match;
- selectedMatchEl.textContent=match.home+" vs "+match.away;
- predictionSection.classList.add("visible");
- const token=++predictionToken;
- document.getElementById("prediction-results").textContent="Building a prediction from team-specific results…";
- loadTeamXG(match,league,token);
- predictionSection.scrollIntoView({behavior:"smooth",block:"start"});
+ if(selectedCard)selectedCard.classList.remove("selected");selectedCard=card;card.classList.add("selected");currentSelection=match;
+ $("selectedMatch").textContent=match.home+" vs "+match.away;predictionSection.classList.add("visible");
+ const token=++predictionToken;$("prediction-results").textContent="Building predictions from historical team data…";
+ loadTeamData(match,league,token);predictionSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function loadMatches(){
- const league=document.getElementById("league").value;
- const date=dateInput.value;
- if(!date){statusEl.textContent="Please choose a match date.";return;}
- matchesEl.innerHTML="";
- statusEl.textContent="Loading matches…";
- document.getElementById("loadButton").disabled=true;
- currentSelection=null;selectedCard=null;predictionToken++;
- predictionSection.classList.remove("visible");
+ const league=$("league").value,date=dateInput.value;if(!date){statusEl.textContent="Please choose a date.";return}
+ matchesEl.innerHTML="";statusEl.textContent="Loading fixtures…";$("loadButton").disabled=true;currentSelection=null;selectedCard=null;predictionToken++;predictionSection.classList.remove("visible");
  try{
-   const url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(league)}/scoreboard?dates=${date.replaceAll("-","")}`;
-   const response=await fetch(url);
-   if(!response.ok)throw new Error("Match service returned "+response.status);
-   const data=await response.json();
-   const events=data.events||[];
-   if(!events.length){statusEl.textContent="No matches found for this competition and date.";return;}
-   let count=0;
-   events.forEach(event=>{
-     const comp=event.competitions?.[0];
-     const teams=comp?.competitors||[];
-     const home=teams.find(t=>t.homeAway==="home");
-     const away=teams.find(t=>t.homeAway==="away");
-     if(!home?.team||!away?.team)return;
-     const match={home:home.team.displayName,away:away.team.displayName};
-     const card=document.createElement("button");
-     card.type="button";card.className="match-card";
-     const leagueName=document.createElement("div");
-     leagueName.className="league";leagueName.textContent=data.leagues?.[0]?.name||"FOOTBALL";
-     const names=document.createElement("div");names.className="teams";
-     const homeName=document.createElement("span");homeName.className="team";homeName.textContent=match.home;
-     const awayName=document.createElement("span");awayName.className="team";awayName.textContent=match.away;
-     names.append(homeName,awayName);
-     const details=document.createElement("div");details.className="match-meta";
-     details.textContent=(event.date?new Date(event.date).toLocaleString():"Time unavailable")+" • "+(event.status?.type?.detail||"Scheduled");
-     card.append(leagueName,names,details);
-     card.addEventListener("click",()=>selectMatch(match,card,league));
-     matchesEl.appendChild(card);count++;
-   });
-   statusEl.textContent=count?count+" matches found. Tap a match: its xG values will fill automatically.":"No usable fixtures were returned.";
- }catch(error){
-   statusEl.textContent="Could not load matches. Check your internet connection and try again.";
- }finally{
-   document.getElementById("loadButton").disabled=false;
- }
-}
-document.getElementById("loadButton").addEventListener("click",loadMatches);
-calculateButton.addEventListener("click",calculate);
-</script>
-</body>
- </html>
+  const url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(league)}/scoreboard?dates=${date.replaceAll("-","")}`;
+  const res=await fetch(url);if(!res.ok)throw new Error("Fixture service error");const data=await res.json(),events=data.events||[];
+  if(!events.length){statusEl.textContent="No matches found for this competition and date.";return}
+  let count=0;events.forEach(event=>{
+   const comp=event.competitions?.[0],teams=comp?.competitors||[],home=teams.find(t=>t.homeAway==="home"),away=teams.find(t=>t.homeAway==="away");
+   if(!home?.team||!away?.team)return;const match={home:home.team.displayName,away:away.team.displayName};
+   const card=document.createElement("button");card.type="button";card.className="match-card";
+   const leagueName=document.createElement("div");leagueName.className="league";leagueName.textContent=data.leagues?.[0]?.name||"FOOTBALL";
+   const names=document.createElement("div");names.className="teams";const hn=document.createElement("span"),an=document.createElement("span");hn.className="team";an.className="team";hn.textContent=match.home;an.textContent=match.away;names.append(hn,an);
+   const meta=document.createElement("div");meta.className="match-meta";meta.textContent=(event.date?new Date(event.date).toLocaleString():"Time unavailable")+" • "+(event.status?.type?.detail||"Scheduled");
+   card.append(leagueName,names,meta);card.addEventListener("click",()=>selectMatch(match,card,league));matchesEl.appendChild(card);count++;
+  });statusEl.textContent=count?count+" matches found. Tap a match to calculate its predictions.":"No usable fixtures were returned.";
+ }catch(e){statusEl.textContent="Could not load matches. Check your inter
