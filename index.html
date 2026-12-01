@@ -1,212 +1,362 @@
+<!-- MATCH CENTRE AI: TEAM-SPECIFIC xG + GOALS MARKETS BUILD -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
 <title>MATCH CENTRE AI</title>
 <style>
-:root{--bg:#07110f;--panel:#10201b;--panel2:#142820;--green:#35e08a;--muted:#9bb3a8;--line:#244137;--white:#f3fff8;--amber:#ffd166}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#143328,#07110f 55%);color:var(--white);font-family:Arial,sans-serif}
-header{padding:22px 16px 15px;text-align:center;border-bottom:1px solid var(--line)}
-.logo{font-size:25px;font-weight:900;letter-spacing:1.5px}.logo span{color:var(--green)}header p{margin:7px 0 0;color:var(--muted);font-size:12px}
-main{max-width:900px;margin:auto;padding:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 8px 24px #0003}
-label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px}
-select,button{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#091712;color:var(--white);font-size:14px}
-button{background:var(--green);color:#062015;font-weight:800;border:0;cursor:pointer}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.status{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
-.match{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 9px;border-bottom:1px solid var(--line);cursor:pointer}
-.match:last-child{border-bottom:0}.match:active{background:var(--panel2)}
-.teams{font-weight:700;font-size:14px}.date{font-size:11px;color:var(--muted);margin-top:5px}.tag{font-size:10px;color:var(--green);border:1px solid #286548;padding:5px 7px;border-radius:20px;white-space:nowrap}
-h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:15px 0 8px;color:var(--green)}
-.fixtureTitle{font-size:18px;font-weight:800;text-align:center;margin:8px 0 4px}.sub{text-align:center;color:var(--muted);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.metric{background:#0a1813;border:1px solid var(--line);border-radius:9px;padding:10px}
-.metric b{display:block;font-size:18px;color:var(--green);margin-top:4px}.metric span{font-size:11px;color:var(--muted)}
-.pred{padding:10px;background:#0a1813;border-radius:9px;margin:7px 0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
-.pred strong{color:var(--green);white-space:nowrap}.note{font-size:11px;color:var(--muted);line-height:1.5}
-.hidden{display:none}.warn{color:var(--amber)}.back{background:#203b30;color:var(--white);margin-bottom:10px}
-footer{text-align:center;color:var(--muted);font-size:10px;padding:14px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root{--bg:#0b1220;--panel:#192638;--panel2:#132033;--green:#28c994;--muted:#9baabd;--line:#34445a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif;padding:16px;max-width:900px;margin-inline:auto}
+header{padding:10px 0 18px}
+h1{color:var(--green);font-size:clamp(24px,5vw,32px);margin:8px 0}
+.sub,.muted,.hint{color:var(--muted)}
+h2{font-size:21px;margin:8px 0 14px}
+h3{margin:8px 0 12px}
+.panel,.match-card{background:var(--panel);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:16px;margin:12px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid var(--line);background:#192638;color:white;font-size:16px}
+button{background:#159c73;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+button:active,.match-card:active{transform:scale(.99)}
+#status{color:#f2c66d;margin:12px 0;min-height:20px}
+.match-card{cursor:pointer;text-align:left;width:100%;display:block;color:#fff}
+.match-card.selected{border:2px solid var(--green);background:#16352f}
+.league{color:var(--green);font-weight:bold;font-size:13px}
+.teams{display:flex;justify-content:space-between;gap:12px;margin:15px 0;font-weight:bold}
+.team{flex:1}.team:last-child{text-align:right}
+.match-meta{color:var(--muted);font-size:12px}
+#prediction-engine{display:none}
+#prediction-engine.visible{display:block}
+.selected-title{color:var(--green);font-size:18px;font-weight:bold;margin:8px 0}
+.hint{font-size:13px;line-height:1.5}
+.results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.result{background:var(--panel2);padding:12px;border-radius:10px;text-align:center}
+.result strong{display:block;color:var(--green);font-size:20px;margin-top:6px}
+.market-row,.score-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.market-row strong,.score-row strong{color:var(--green);text-align:right}
+.market-group{background:var(--panel2);border-radius:10px;padding:10px 12px;margin:9px 0}
+.market-group h4{margin:2px 0 6px;color:var(--green);font-size:14px}
+.xg-note{padding:10px;background:var(--panel2);border-radius:9px;margin:10px 0}
+input[readonly]{border-color:#238b6c;color:#8ce5c5}
+@media(max-width:520px){body{padding:12px}.controls{grid-template-columns:1fr}.results-grid{grid-template-columns:1fr 1fr}.panel{padding:13px}}
 </style>
 </head>
 <body>
-<header><div class="logo">MATCH <span>CENTRE AI</span></div><p>Team-specific football statistics & probability estimates</p></header>
-<main>
+<header>
+<h1>⚽ MATCH CENTRE AI</h1>
+<div class="sub">Football intelligence &amp; team-specific prediction platform</div>
+</header>
 <section class="panel">
- <div class="row">
-  <div><label for="league">SELECT COMPETITION</label><select id="league"></select></div>
-  <div><label for="season">SEASON</label><select id="season"><option value="2627">2026/27</option></select></div>
- </div>
- <div class="status" id="loadStatus">Choose a competition. Match data loads from the free Open-Matchday dataset.</div>
+<h2>Match Centre</h2>
+<div class="controls">
+  <div>
+    <label for="league">Competition</label>
+    <select id="league">
+      <option value="eng.1">Premier League</option>
+      <option value="eng.2">Championship</option>
+      <option value="esp.1">La Liga</option>
+      <option value="ita.1">Serie A</option>
+      <option value="ger.1">Bundesliga</option>
+      <option value="fra.1">Ligue 1</option>
+      <option value="uefa.champions">Champions League</option>
+      <option value="uefa.europa">Europa League</option>
+      <option value="ned.1">Eredivisie</option>
+      <option value="por.1">Primeira Liga</option>
+      <option value="bra.1">Brazil Serie A</option>
+      <option value="usa.1">MLS</option>
+    </select>
+  </div>
+  <div>
+    <label for="matchDate">Match date</label>
+    <input type="date" id="matchDate">
+  </div>
+</div>
+<button id="loadButton" type="button">LOAD MATCHES</button>
+<div id="status" role="status">Choose a competition and date, then load matches.</div>
+<div id="matches"></div>
 </section>
-<section class="panel"><h2>UPCOMING MATCHES</h2><div id="matches"><p class="note">Loading fixtures…</p></div></section>
-<section class="panel hidden" id="analysis">
- <button class="back" id="back">← Back to matches</button>
- <div class="fixtureTitle" id="fixture"></div><div class="sub" id="fixtureDate"></div>
- <h3>TEAM FORM — LAST 8 AVAILABLE MATCHES</h3><div class="grid" id="teamForm"></div>
- <h3>GOAL PREDICTIONS</h3><div id="goalPred"></div>
- <h3>MATCH STATISTICS PREDICTIONS</h3><div id="statPred"></div>
- <p class="note" id="coverage"></p>
+<section class="panel" id="prediction-engine">
+<h2>📊 Match-specific statistical prediction</h2>
+<div class="selected-title" id="selectedMatch">Select a match above</div>
+<p class="hint" id="modelNote">Choose a match card. The engine will calculate xG from each team's recent results.</p>
+<div class="controls">
+  <div><label for="home-xg">Home expected goals (xG)</label><input id="home-xg" type="number" min="0.1" max="8" step="0.1" value="" placeholder="Loading team data…" readonly></div>
+  <div><label for="away-xg">Away expected goals (xG)</label><input id="away-xg" type="number" min="0.1" max="8" step="0.1" value="" placeholder="Loading team data…" readonly></div>
+</div>
+<div class="xg-note hint" id="xg-source">Select a fixture to load team-specific statistics.</div>
+<button id="calculateButton" type="button" disabled>CALCULATE PREDICTIONS</button>
+<div id="prediction-results" class="hint">Select a match to begin.</div>
+<p class="hint">Model: recent team goals scored and conceded, with home/away splits where available. Markets are probability estimates from an independent Poisson score model, not guarantees.</p>
 </section>
-<footer>Data source: open-matchday · Refreshed daily by its maintainers · For information only, not betting advice.</footer>
-</main>
+<footer class="hint" style="padding:8px 2px 20px">
+Historical results: <a href="https://github.com/oladeeayo/open-matchday" target="_blank" rel="noopener" style="color:#28c994">Open-Matchday</a> (free daily CSV data; attribution). Fixtures: ESPN public scoreboard.
+</footer>
 <script>
-const LEAGUES=[
- ["Premier League","ENG_1_premier-league"],
- ["La Liga","ESP_1_la-liga"],
- ["Bundesliga","GER_1_bundesliga"],
- ["Serie A","ITA_1_serie-a"],
- ["Ligue 1","FRA_1_ligue-1"],
- ["Eredivisie","NED_1_eredivisie"],
- ["Primeira Liga","POR_1_primeira-liga"],
- ["Belgian Pro League","BEL_1_pro-league"],
- ["Süper Lig","TUR_1_super-lig"],
- ["Championship","ENG_2_championship"],
- ["Champions League","UEFA_1_champions-league"],
- ["Europa League","UEFA_1_europa-league"],
- ["Conference League","UEFA_1_conference-league"],
- ["Brasileirão","BRA_1_serie-a"],
- ["MLS","USA_1_mls"]
-];
-const BASE="https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/";
-const $=id=>document.getElementById(id);
-let results=[],fixtures=[],selectedLeague=LEAGUES[0],currentMatch=null;
-const parseCSV=text=>{
- const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<text.length;i++){const c=text[i];
-  if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted}
-  else if(c===','&&!quoted){row.push(field);field=""}
-  else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(x=>x!==""))rows.push(row);row=[];field=""}
-  else field+=c;
- }
- if(field.length||row.length){row.push(field);rows.push(row)}
- const headers=rows.shift()||[];
- return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]??"").trim()])));
+const dateInput=document.getElementById("matchDate");
+const matchesEl=document.getElementById("matches");
+const statusEl=document.getElementById("status");
+const predictionSection=document.getElementById("prediction-engine");
+const selectedMatchEl=document.getElementById("selectedMatch");
+const homeInput=document.getElementById("home-xg");
+const awayInput=document.getElementById("away-xg");
+const calculateButton=document.getElementById("calculateButton");
+const xgSource=document.getElementById("xg-source");
+let selectedCard=null;
+let currentSelection=null;
+let predictionToken=0;
+const DATASET={
+ "eng.1":"ENG_1_premier-league",
+ "eng.2":"ENG_2_championship",
+ "esp.1":"ESP_1_la-liga",
+ "ita.1":"ITA_1_serie-a",
+ "ger.1":"GER_1_bundesliga",
+ "fra.1":"FRA_1_ligue-1",
+ "uefa.champions":"UEFA_1_champions-league",
+ "uefa.europa":"UEFA_2_europa-league",
+ "ned.1":"NED_1_eredivisie",
+ "por.1":"POR_1_primeira-liga",
+ "bra.1":"BRA_1_serie-a",
+ "usa.1":"USA_1_mls"
 };
-const num=v=>v===""||v==null?null:Number(v);
-const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;
-const fmt=v=>v==null?"Not enough data":v.toFixed(1);
-function poissonOver(lambda,line){
- if(lambda==null)return null;let p0=Math.exp(-lambda),sum=p0;
- for(let k=1;k<=Math.floor(line);k++){p0*=lambda/k;sum+=p0}
- return Math.max(0,Math.min(1,1-sum));
+const SEASON="2627";
+const DATA_BASE="https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/";
+const now=new Date();
+dateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+function poisson(lambda,goals){
+ let p=Math.exp(-lambda);
+ for(let i=1;i<=goals;i++)p*=lambda/i;
+ return p;
 }
-function probText(p){return p==null?"—":Math.round(p*100)+"%"}
-function cleanRows(rows){return rows.filter(r=>r.home&&r.away&&num(r.ft_home)!==null&&num(r.ft_away)!==null).sort((a,b)=>(a.date||"").localeCompare(b.date||""))}
-async function loadLeague(){
- selectedLeague=LEAGUES[Number($("league").value)||0];
- $("matches").innerHTML='<p class="note">Loading match list…</p>';
- $("loadStatus").textContent="Connecting to free football data…";
- $("analysis").classList.add("hidden");
- const season=$("season").value,folder=selectedLeague[1];
- try{
-  const [r,f]=await Promise.all([
-   fetch(BASE+folder+"/results_"+season+".csv").then(x=>{if(!x.ok)throw Error("Results not available");return x.text()}),
-   fetch(BASE+folder+"/fixtures_"+season+".csv").then(x=>x.ok?x.text():"")
-  ]);
-  results=cleanRows(parseCSV(r));
-  fixtures=f?parseCSV(f).filter(x=>x.home&&x.away):[];
-  $("loadStatus").textContent=`${selectedLeague[0]} · ${results.length} completed matches · ${fixtures.length} upcoming fixtures found.`;
-  renderMatches();
- }catch(e){
-  results=[];fixtures=[];
-  $("matches").innerHTML='<p class="note warn">This competition data could not be loaded right now. Try another competition or reload later.</p>';
-  $("loadStatus").textContent="Data source unavailable for this competition.";
+function calculate(){
+ const home=Number(homeInput.value),away=Number(awayInput.value);
+ const output=document.getElementById("prediction-results");
+ if(!currentSelection){output.textContent="Please select a match first.";return;}
+ if(!Number.isFinite(home)||!Number.isFinite(away)||home<0.1||away<0.1||home>8||away>8){
+   output.textContent="Team statistics have not loaded yet. Please wait or select the match again.";return;
  }
-}
-function renderMatches(){
- const upcoming=fixtures.filter(f=>!results.some(r=>r.date===f.date&&r.home===f.home&&r.away===f.away)).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
- const list=upcoming.slice(0,80);
- if(!list.length){$("matches").innerHTML='<p class="note">No upcoming fixtures are currently listed. Select another competition.</p>';return}
- $("matches").innerHTML=list.map((m,i)=>`<div class="match" data-index="${i}"><div><div class="teams">${esc(m.home)} <span style="color:var(--muted)">vs</span> ${esc(m.away)}</div><div class="date">${esc(m.date||"Date TBC")} ${esc(m.time||"")}</div></div><span class="tag">ANALYSE ›</span></div>`).join("");
- [...$("matches").querySelectorAll(".match")].forEach(el=>el.addEventListener("click",()=>showMatch(list[Number(el.dataset.index)])));
-}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function teamRows(team){
- return results.filter(r=>r.home===team||r.away===team).slice(-8);
-}
-function teamStat(team,forKey,againstKey){
- const rows=teamRows(team),forVals=[],againstVals=[];
- rows.forEach(r=>{const home=r.home===team;const a=num(r[home?forKey.replace("home_","home_"):forKey]);});
- const keyFor=forKey,keyAgainst=againstKey;
- rows.forEach(r=>{const home=r.home===team;const a=num(r[home?keyFor[0]:keyFor[1]]),b=num(r[home?keyAgainst[0]:keyAgainst[1]]);if(a!==null)forVals.push(a);if(b!==null)againstVals.push(b)});
- return {for:avg(forVals),against:avg(againstVals),n:forVals.length};
-}
-function teamMetric(team,homeKey,awayKey){
- const rows=teamRows(team),values=[];
- rows.forEach(r=>{const v=num(r[r.home===team?homeKey:awayKey]);if(v!==null)values.push(v)});
- return {mean:avg(values),n:values.length};
-}
-function combineMetric(home,away,hk,ak,min=3){
- const h=teamMetric(home,hk,ak),a=teamMetric(away,hk,ak);
- if(h.n<min||a.n<min)return {value:null,n:Math.min(h.n,a.n)};
- return {value:(h.mean+a.mean)/2,n:Math.min(h.n,a.n)};
-}
-function goalLambda(team,opp,half){
- const rows=teamRows(team),scored=[],conceded=[];
- rows.forEach(r=>{
-  const home=r.home===team;
-  let gf,ga;
-  if(half==="ft"){gf=num(r[home?"ft_home":"ft_away"]);ga=num(r[home?"ft_away":"ft_home"])}
-  else if(half==="ht"){gf=num(r[home?"ht_home":"ht_away"]);ga=num(r[home?"ht_away":"ht_home"])}
-  else{
-   const ftf=num(r[home?"ft_home":"ft_away"]),fta=num(r[home?"ft_away":"ft_home"]);
-   const htf=num(r[home?"ht_home":"ht_away"]),hta=num(r[home?"ht_away":"ht_home"]);
-   gf=ftf!==null&&htf!==null?ftf-htf:null;ga=fta!==null&&hta!==null?fta-hta:null;
-  }
-  if(gf!==null&&ga!==null){scored.push(gf);conceded.push(ga)}
- });
- if(scored.length<3)return null;
- const oppRows=teamRows(opp),oppCon=[];
- oppRows.forEach(r=>{const home=r.home===opp;let v;
-  if(half==="ft")v=num(r[home?"ft_away":"ft_home"]);
-  else if(half==="ht")v=num(r[home?"ht_away":"ht_home"]);
-  else {const ft=num(r[home?"ft_away":"ft_home"]),ht=num(r[home?"ht_away":"ht_home"]);v=ft!==null&&ht!==null?ft-ht:null}
-  if(v!==null)oppCon.push(v);
- });
- if(oppCon.length<3)return null;
- return Math.max(.08,(avg(scored)+avg(oppCon))/2);
-}
-function showMatch(m){
- currentMatch=m;$("analysis").classList.remove("hidden");$("fixture").textContent=m.home+" vs "+m.away;$("fixtureDate").textContent=(m.date||"Date TBC")+" · "+selectedLeague[0];
- const h=teamRows(m.home),a=teamRows(m.away);
- $("teamForm").innerHTML=`
- <div class="metric"><span>${esc(m.home)} · played</span><b>${h.length}</b></div>
- <div class="metric"><span>${esc(m.away)} · played</span><b>${a.length}</b></div>
- <div class="metric"><span>${esc(m.home)} · last 8 goals</span><b>${fmt(avg(h.map(x=>num(x.home===m.home?"ft_home":"ft_away")).filter(x=>x!==null)))}</b></div>
- <div class="metric"><span>${esc(m.away)} · last 8 goals</span><b>${fmt(avg(a.map(x=>num(x.home===m.away?"ft_home":"ft_away")).filter(x=>x!==null)))}</b></div>`;
- const goalLines=[];
- for(const half of ["ft","ht","2h"]){
-  const lh=goalLambda(m.home,m.away,half),la=goalLambda(m.away,m.home,half);
-  const title=half==="ft"?"Full-time goals":half==="ht"?"First-half goals":"Second-half goals";
-  if(lh!==null&&la!==null){
-   const total=lh+la;goalLines.push(`<div class="pred"><span>${title} · expected total ${total.toFixed(2)}</span><strong>Over 0.5 ${probText(poissonOver(total,.5))} · Over 1.5 ${probText(poissonOver(total,1.5))}</strong></div>`);
-   goalLines.push(`<div class="pred"><span>${esc(m.home)} ${title.toLowerCase()} / ${esc(m.away)}</span><strong>${lh.toFixed(2)} / ${la.toFixed(2)}</strong></div>`);
-  }else goalLines.push(`<div class="pred"><span>${title}</span><strong>Insufficient HT/FT history</strong></div>`);
+ let win=0,draw=0,lose=0,bttsYes=0,bttsNo=0,total=0;
+ const maxGoals=15,scoreMatrix=[],scores=[];
+ for(let h=0;h<=maxGoals;h++){
+   for(let a=0;a<=maxGoals;a++){
+     const p=poisson(home,h)*poisson(away,a);
+     total+=p;
+     if(h>a)win+=p;else if(h===a)draw+=p;else lose+=p;
+     if(h>0&&a>0)bttsYes+=p;else bttsNo+=p;
+     scoreMatrix.push({h,a,p});
+     scores.push({score:`${h}-${a}`,p});
+   }
  }
- $("goalPred").innerHTML=goalLines.join("");
- const metrics=[
-  ["Total corners","home_corners","away_corners",[4.5,6.5,8.5,10.5]],
-  ["First-half corners","home_corners_1h","away_corners_1h",[2.5,3.5,4.5]],
-  ["Second-half corners","home_corners_2h","away_corners_2h",[2.5,3.5,4.5]],
-  ["Yellow cards","home_yellow","away_yellow",[1.5,2.5,3.5,4.5]],
-  ["Shots on target","home_target","away_target",[4.5,6.5,8.5,10.5]],
-  ["Total shots","home_shots","away_shots",[15.5,18.5,21.5,24.5]]
+ // All markets and combinations are summed from the same joint score matrix.
+ // This avoids multiplying marginal probabilities as if correlated events were independent.
+ const eventProbability=fn=>scoreMatrix.reduce((sum,s)=>sum+(fn(s)?s.p:0),0)/total;
+ const pct=p=>(100*p).toFixed(1)+"%";
+ const goalOver=n=>eventProbability(s=>s.h+s.a>n);
+ const goalUnder=n=>eventProbability(s=>s.h+s.a<n+1);
+ const combo=[
+  ["Home win + Over 1.5",s=>s.h>s.a&&s.h+s.a>=2],
+  ["Draw + Under 3.5",s=>s.h===s.a&&s.h+s.a<=3],
+  ["Away win + Over 1.5",s=>s.a>s.h&&s.h+s.a>=2],
+  ["Double chance 1X + Over 1.5",s=>s.h>=s.a&&s.h+s.a>=2],
+  ["Double chance X2 + Over 1.5",s=>s.a>=s.h&&s.h+s.a>=2],
+  ["BTTS Yes + Over 2.5",s=>s.h>0&&s.a>0&&s.h+s.a>=3],
+  ["BTTS Yes + Over 1.5",s=>s.h>0&&s.a>0&&s.h+s.a>=2],
+  ["Home win + BTTS Yes",s=>s.h>s.a&&s.h>0&&s.a>0]
  ];
- $("statPred").innerHTML=metrics.map(([name,hk,ak,lines])=>{
-  const x=combineMetric(m.home,m.away,hk,ak,3);
-  if(x.value===null)return `<div class="pred"><span>${name}</span><strong>Insufficient data (${x.n}/3 matches)</strong></div>`;
-  const p=lines.map(line=>`O${line} ${probText(poissonOver(x.value,line))}`).join(" · ");
-  return `<div class="pred"><span>${name} · avg total ${x.value.toFixed(1)}<br><span class="note">Poisson estimate</span></span><strong>${p}</strong></div>`;
- }).join("");
- $("coverage").textContent="Estimates use the teams’ latest available completed matches in this competition. Each statistic is calculated only from matches where that field exists; at least 3 observations per team are required. Blank source fields are unavailable, not zero. These are statistical estimates, not guaranteed outcomes.";
- window.scrollTo({top:$("analysis").offsetTop-10,behavior:"smooth"});
+ scores.sort((a,b)=>b.p-a.p);
+ output.innerHTML=`
+   <h3>1X2 outcome</h3>
+   <div class="results-grid">
+     <div class="result">Home win<strong>${pct(win/total)}</strong></div>
+     <div class="result">Draw<strong>${pct(draw/total)}</strong></div>
+     <div class="result">Away win<strong>${pct(lose/total)}</strong></div>
+   </div>
+   <div class="market-group">
+    <h4>Both Teams To Score</h4>
+    <div class="market-row"><span>BTTS — Yes</span><strong>${pct(bttsYes/total)}</strong></div>
+    <div class="market-row"><span>BTTS — No</span><strong>${pct(bttsNo/total)}</strong></div>
+   </div>
+   <div class="market-group">
+    <h4>Over / Under Total Goals</h4>
+    ${[0.5,1.5,2.5,3.5,4.5].map(line=>{
+      const n=Math.floor(line);
+      return `<div class="market-row"><span>Over ${line}</span><strong>${pct(goalOver(n))}</strong></div>
+      <div class="market-row"><span>Under ${line}</span><strong>${pct(goalUnder(n))}</strong></div>`;
+    }).join("")}
+   </div>
+   <div class="market-group">
+    <h4>Combined Predictions</h4>
+    ${combo.map(([label,fn])=>`<div class="market-row"><span>${label}</span><strong>${pct(eventProbability(fn))}</strong></div>`).join("")}
+   </div>
+   <h3 style="margin-top:20px">Five most likely exact scores</h3>
+   ${scores.slice(0,5).map(s=>`<div class="score-row"><span>${s.score}</span><strong>${pct(s.p/total)}</strong></div>`).join("")}
+ `;
 }
-$("back").addEventListener("click",()=>{$("analysis").classList.add("hidden");window.scrollTo({top:$("matches").offsetTop-10,behavior:"smooth"})});
-LEAGUES.forEach((l,i)=>{const o=document.createElement("option");o.value=i;o.textContent=l[0];$("league").appendChild(o)});
-$("league").addEventListener("change",loadLeague);$("season").addEventListener("change",loadLeague);
-loadLeague();
+// CSV parser handles quoted commas and escaped quote characters.
+function parseCSV(text){
+ const rows=[];let row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){
+   const c=text[i];
+   if(c==='"'){
+     if(quoted&&text[i+1]==='"'){field+='"';i++;}
+     else quoted=!quoted;
+   }else if(c===","&&!quoted){row.push(field);field="";}
+   else if((c==="\n"||c==="\r")&&!quoted){
+     if(c==="\r"&&text[i+1]==="\n")i++;
+     row.push(field);if(row.some(v=>v!==""))rows.push(row);
+     row=[];field="";
+   }else field+=c;
+ }
+ if(field.length||row.length){row.push(field);rows.push(row);}
+ const headers=rows.shift()||[];
+ return rows.map(values=>{
+   const obj={};headers.forEach((h,i)=>obj[h]=values[i]??"");return obj;
+ });
+}
+function norm(name){
+ let s=(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const aliases={
+   "manchester city":"man city","manchester united":"man utd",
+   "tottenham hotspur":"spurs","tottenham":"spurs",
+   "nottingham forest":"nott'm forest","nott forest":"nott'm forest",
+   "west ham united":"west ham","wolverhampton wanderers":"wolves",
+   "leicester city":"leicester","newcastle united":"newcastle",
+   "brighton and hove albion":"brighton","sheffield united":"sheffield utd",
+   "paris saint-germain":"paris sg","atletico madrid":"atletico",
+   "athletic club":"athletic bilbao","inter milan":"inter"
+ };
+ s=s.replace(/[.'’]/g,"").replace(/\s+/g," ").trim();
+ return aliases[s]||s;
+}
+function teamRows(rows,team){
+ const key=norm(team);
+ return rows.filter(r=>norm(r.home)===key||norm(r.away)===key)
+   .filter(r=>r.ft_home!==""&&r.ft_away!=="")
+   .sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+}
+function average(values){
+ return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+}
+function teamMetrics(rows,team,venue){
+ const all=teamRows(rows,team);
+ const selected=venue==="all"?all:all.filter(r=>venue==="home"?norm(r.home)===norm(team):norm(r.away)===norm(team));
+ const sample=(selected.length>=2?selected:all).slice(-8);
+ if(!sample.length)return null;
+ const scored=sample.map(r=>Number(norm(r.home)===norm(team)?r.ft_home:r.ft_away));
+ const conceded=sample.map(r=>Number(norm(r.home)===norm(team)?r.ft_away:r.ft_home));
+ return {gf:average(scored),ga:average(conceded),n:sample.length,split:selected.length>=2};
+}
+function clampXG(value){return Math.max(0.2,Math.min(4.5,value));}
+async function loadTeamXG(match,league,token){
+ homeInput.value="";awayInput.value="";
+ homeInput.placeholder="Loading…";awayInput.placeholder="Loading…";
+ calculateButton.disabled=true;
+ xgSource.textContent="Loading recent results for both teams…";
+ document.getElementById("modelNote").textContent=
+   "Getting recent results for "+match.home+" and "+match.away+" to calculate separate home and away xG.";
+ const folder=DATASET[league];
+ if(!folder){
+   xgSource.textContent="Historical results are not mapped for this competition yet.";
+   homeInput.placeholder="No data";awayInput.placeholder="No data";return;
+ }
+ const url=DATA_BASE+folder+"/results_"+SEASON+".csv";
+ try{
+   const response=await fetch(url,{cache:"no-store"});
+   if(!response.ok)throw new Error("Results CSV unavailable ("+response.status+")");
+   const rows=parseCSV(await response.text());
+   if(token!==predictionToken)return;
+   const homeHome=teamMetrics(rows,match.home,"home");
+   const awayAway=teamMetrics(rows,match.away,"away");
+   const homeAll=teamMetrics(rows,match.home,"all");
+   const awayAll=teamMetrics(rows,match.away,"all");
+   if(!homeAll||!awayAll)throw new Error("Recent results for one or both teams were not found in this competition's data.");
+   const hAttack=homeHome?.gf??homeAll.gf;
+   const hDefence=homeHome?.ga??homeAll.ga;
+   const aAttack=awayAway?.gf??awayAll.gf;
+   const aDefence=awayAway?.ga??awayAll.ga;
+   const homeXG=clampXG((hAttack+aDefence)/2);
+   const awayXG=clampXG((aAttack+hDefence)/2);
+   if(token!==predictionToken)return;
+   homeInput.value=homeXG.toFixed(2);
+   awayInput.value=awayXG.toFixed(2);
+   homeInput.placeholder="";awayInput.placeholder="";
+   calculateButton.disabled=false;
+   const homeSample=homeHome?.split?homeHome.n:homeAll.n;
+   const awaySample=awayAway?.split?awayAway.n:awayAll.n;
+   xgSource.textContent=
+     "Auto-filled from "+homeSample+" recent "+(homeHome?.split?"home":"overall")+" matches for "+match.home+
+     " and "+awaySample+" recent "+(awayAway?.split?"away":"overall")+" matches for "+match.away+
+     ". Source: Open-Matchday 2026/27 results.";
+   document.getElementById("modelNote").textContent=
+     "Team-specific estimate: "+match.home+" attack vs "+match.away+" defence, and "+match.away+" attack vs "+match.home+" defence.";
+   calculate();
+ }catch(error){
+   if(token!==predictionToken)return;
+   homeInput.placeholder="Data unavailable";awayInput.placeholder="Data unavailable";
+   xgSource.textContent=error.message+" Check the connection or try another competition/date.";
+   document.getElementById("modelNote").textContent="The match is selected, but the historical team data could not be loaded. No generic xG values have been inserted.";
+ }
+}
+function selectMatch(match,card,league){
+ if(selectedCard)selectedCard.classList.remove("selected");
+ selectedCard=card;selectedCard.classList.add("selected");
+ currentSelection=match;
+ selectedMatchEl.textContent=match.home+" vs "+match.away;
+ predictionSection.classList.add("visible");
+ const token=++predictionToken;
+ document.getElementById("prediction-results").textContent="Building a prediction from team-specific results…";
+ loadTeamXG(match,league,token);
+ predictionSection.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadMatches(){
+ const league=document.getElementById("league").value;
+ const date=dateInput.value;
+ if(!date){statusEl.textContent="Please choose a match date.";return;}
+ matchesEl.innerHTML="";
+ statusEl.textContent="Loading matches…";
+ document.getElementById("loadButton").disabled=true;
+ currentSelection=null;selectedCard=null;predictionToken++;
+ predictionSection.classList.remove("visible");
+ try{
+   const url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(league)}/scoreboard?dates=${date.replaceAll("-","")}`;
+   const response=await fetch(url);
+   if(!response.ok)throw new Error("Match service returned "+response.status);
+   const data=await response.json();
+   const events=data.events||[];
+   if(!events.length){statusEl.textContent="No matches found for this competition and date.";return;}
+   let count=0;
+   events.forEach(event=>{
+     const comp=event.competitions?.[0];
+     const teams=comp?.competitors||[];
+     const home=teams.find(t=>t.homeAway==="home");
+     const away=teams.find(t=>t.homeAway==="away");
+     if(!home?.team||!away?.team)return;
+     const match={home:home.team.displayName,away:away.team.displayName};
+     const card=document.createElement("button");
+     card.type="button";card.className="match-card";
+     const leagueName=document.createElement("div");
+     leagueName.className="league";leagueName.textContent=data.leagues?.[0]?.name||"FOOTBALL";
+     const names=document.createElement("div");names.className="teams";
+     const homeName=document.createElement("span");homeName.className="team";homeName.textContent=match.home;
+     const awayName=document.createElement("span");awayName.className="team";awayName.textContent=match.away;
+     names.append(homeName,awayName);
+     const details=document.createElement("div");details.className="match-meta";
+     details.textContent=(event.date?new Date(event.date).toLocaleString():"Time unavailable")+" • "+(event.status?.type?.detail||"Scheduled");
+     card.append(leagueName,names,details);
+     card.addEventListener("click",()=>selectMatch(match,card,league));
+     matchesEl.appendChild(card);count++;
+   });
+   statusEl.textContent=count?count+" matches found. Tap a match: its xG values will fill automatically.":"No usable fixtures were returned.";
+ }catch(error){
+   statusEl.textContent="Could not load matches. Check your internet connection and try again.";
+ }finally{
+   document.getElementById("loadButton").disabled=false;
+ }
+}
+document.getElementById("loadButton").addEventListener("click",loadMatches);
+calculateButton.addEventListener("click",calculate);
 </script>
-</body></html>
+</body>
+ </html>
