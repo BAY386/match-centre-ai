@@ -47,6 +47,50 @@ function renderCornerMarkets(rows,match){
  <div class="market-group"><h4>Team corner Over / Under</h4>${[2.5,3.5,4.5].map(line=>`<div class="market-row"><span>${match.home} Over ${line}</span><strong>${pct(homeOver(line))}</strong></div><div class="market-row"><span>${match.home} Under ${line}</span><strong>${pct(1-homeOver(line))}</strong></div><div class="market-row"><span>${match.away} Over ${line}</span><strong>${pct(awayOver(line))}</strong></div><div class="market-row"><span>${match.away} Under ${line}</span><strong>${pct(1-awayOver(line))}</strong></div>`).join("")}</div>
  <div class="market-group"><h4>Total corner Over / Under</h4>${[7.5,8.5,9.5,10.5].map(line=>`<div class="market-row"><span>Over ${line}</span><strong>${pct(totalOver(line))}</strong></div><div class="market-row"><span>Under ${line}</span><strong>${pct(1-totalOver(line))}</strong></div>`).join("")}</div>`;
 }
+
+function validNum(v){return v!==""&&v!==null&&v!==undefined&&Number.isFinite(Number(v));}
+function recentTeamStat(rows,team,venue,ownKey,oppKey){
+ const key=norm(team),all=rows.filter(r=>(norm(r.home)===key||norm(r.away)===key)&&validNum(r[ownKey])&&validNum(r[oppKey]));
+ const split=all.filter(r=>venue==="home"?norm(r.home)===key:venue==="away"?norm(r.away)===key:false);
+ const sample=(split.length>=3?split:all).slice(-8);if(sample.length<3)return null;
+ return {own:average(sample.map(r=>Number(norm(r.home)===key?r[ownKey]:r[oppKey]))),
+ against:average(sample.map(r=>Number(norm(r.home)===key?r[oppKey]:r[ownKey]))),n:sample.length,split:split.length>=3};
+}
+function marketPoissonOver(lambda,line){let sum=0;for(let k=0;k<=25;k++)if(k>line)sum+=poisson(lambda,k);return sum;}
+function renderStatsMarkets(rows,match){
+ if(!rows?.length||!match)return `<div class="market-group"><strong>Insufficient data</strong></div>`;
+ const sets=[
+ {label:"Yellow cards",h:"home_yellow",a:"away_yellow",lines:[2.5,3.5,4.5]},
+ {label:"Red cards",h:"home_red",a:"away_red",lines:[0.5,1.5]},
+ {label:"Shots",h:"home_shots",a:"away_shots",lines:[19.5,21.5,23.5,25.5]},
+ {label:"Shots on target",h:"home_target",a:"away_target",lines:[5.5,7.5,9.5]}
+ ];
+ let html="";
+ for(const set of sets){
+  const hm=recentTeamStat(rows,match.home,"home",set.h,set.a),am=recentTeamStat(rows,match.away,"away",set.h,set.a);
+  if(!hm||!am){html+=`<div class="market-group"><h4>${set.label}</h4><div class="market-row"><span>Expected team / total ${set.label.toLowerCase()}</span><strong>Insufficient data</strong></div><p class="hint">At least 3 valid recent matches per team required.</p></div>`;continue;}
+  const he=hm.own,ae=am.own,total=he+ae,pct=x=>(100*x).toFixed(1)+"%";
+  html+=`<div class="market-group"><h4>${set.label}</h4><div class="market-row"><span>${match.home} expected</span><strong>${he.toFixed(1)}</strong></div><div class="market-row"><span>${match.away} expected</span><strong>${ae.toFixed(1)}</strong></div><div class="market-row"><span>Total expected</span><strong>${total.toFixed(1)}</strong></div><p class="hint">Sample: ${hm.n} ${match.home} ${hm.split?"home":"overall"} matches; ${am.n} ${match.away} ${am.split?"away":"overall"} matches.</p>${set.lines.map(line=>`<div class="market-row"><span>Total over ${line}</span><strong>${pct(marketPoissonOver(total,line))}</strong></div><div class="market-row"><span>Total under ${line}</span><strong>${pct(1-marketPoissonOver(total,line))}</strong></div>`).join("")}</div>`;
+ }
+ return html;
+}
+function renderHalfMarkets(rows,match){
+ if(!rows?.length||!match)return `<div class="market-group"><strong>Insufficient data</strong></div>`;
+ const keyH=norm(match.home),keyA=norm(match.away);
+ function samples(team,side){
+  const key=norm(team),all=rows.filter(r=>(norm(r.home)===key||norm(r.away)===key)&&validNum(r.ht_home)&&validNum(r.ht_away)&&validNum(r.ft_home)&&validNum(r.ft_away));
+  const split=all.filter(r=>side==="home"?norm(r.home)===key:side==="away"?norm(r.away)===key:false);
+  return (split.length>=3?split:all).slice(-8);
+ }
+ const hs=samples(match.home,"home"),as=samples(match.away,"away");
+ if(hs.length<3||as.length<3)return `<div class="market-group"><h4>First half and second half</h4><div class="market-row"><span>Half-time and second-half markets</span><strong>Insufficient data</strong></div><p class="hint">Valid full-time and half-time scores required (minimum 3 per team).</p></div>`;
+ const mean=(arr,fn)=>average(arr.map(fn)),hgf=mean(hs,r=>Number(r.ht_home)),hga=mean(hs,r=>Number(r.ht_away)),agf=mean(as,r=>Number(r.ht_away)),aga=mean(as,r=>Number(r.ht_home));
+ const h1x=clampXG((hgf+aga)/2),a1x=clampXG((agf+hga)/2);
+ const secondH=mean(hs,r=>Number(r.ft_home)-Number(r.ht_home)),secondAgainst=mean(hs,r=>Number(r.ft_away)-Number(r.ht_away)),secondA=mean(as,r=>Number(r.ft_away)-Number(r.ht_away)),secondAAgainst=mean(as,r=>Number(r.ft_home)-Number(r.ht_home));
+ const hx=clampXG((secondH+secondAAgainst)/2),ax=clampXG((secondA+secondAgainst)/2);
+ const pOver=(lambda,line)=>marketPoissonOver(lambda,line),pct=x=>(100*x).toFixed(1)+"%",hTot=h1x+a1x,sTot=hx+ax;
+ return `<div class="market-group"><h4>First-half expected goals</h4><div class="market-row"><span>${match.home}</span><strong>${h1x.toFixed(2)}</strong></div><div class="market-row"><span>${match.away}</span><strong>${a1x.toFixed(2)}</strong></div><p class="hint">Samples: ${hs.length} home-team matches; ${as.length} away-team matches.</p>${[0.5,1.5,2.5].map(line=>`<div class="market-row"><span>1H total over ${line}</span><strong>${pct(pOver(hTot,line))}</strong></div><div class="market-row"><span>1H total under ${line}</span><strong>${pct(1-pOver(hTot,line))}</strong></div>`).join("")}</div><div class="market-group"><h4>Second-half expected goals (derived from FT minus HT)</h4><div class="market-row"><span>${match.home}</span><strong>${hx.toFixed(2)}</strong></div><div class="market-row"><span>${match.away}</span><strong>${ax.toFixed(2)}</strong></div>${[0.5,1.5,2.5].map(line=>`<div class="market-row"><span>2H total over ${line}</span><strong>${pct(pOver(sTot,line))}</strong></div><div class="market-row"><span>2H total under ${line}</span><strong>${pct(1-pOver(sTot,line))}</strong></div>`).join("")}</div>`;
+}
 function calculate(){
  const home=Number(homeInput.value),away=Number(awayInput.value),output=document.getElementById("prediction-results");
  if(!currentSelection){output.textContent="Please select a match first.";return}
@@ -61,9 +105,9 @@ function calculate(){
  <div class="market-group"><h4>Over / Under Total Goals</h4>${[.5,1.5,2.5,3.5,4.5].map(line=>{const n=Math.floor(line);return `<div class="market-row"><span>Over ${line}</span><strong>${pct(goalOver(n))}</strong></div><div class="market-row"><span>Under ${line}</span><strong>${pct(goalUnder(n))}</strong></div>`}).join("")}</div>
  <div class="market-group"><h4>Combined Predictions</h4>${combo.map(([label,fn])=>`<div class="market-row"><span>${label}</span><strong>${pct(eventProbability(fn))}</strong></div>`).join("")}</div>
  <h3 style="margin-top:20px">Five most likely exact scores</h3>${scores.slice(0,5).map(s=>`<div class="score-row"><span>${s.score}</span><strong>${pct(s.p/total)}</strong></div>`).join("")}
- <h3>Half-time markets</h3><div class="market-group"><h4>First half</h4><div class="market-row"><span>1X2 / half-time scores</span><strong>Insufficient data</strong></div><div class="market-row"><span>Half-time goals O/U</span><strong>Insufficient data</strong></div></div><div class="market-group"><h4>Second half</h4><div class="market-row"><span>Second-half 1X2 / goals</span><strong>Insufficient data</strong></div></div>
+ <h3>Half-time markets</h3>${renderHalfMarkets(currentStatsRows,currentSelection)}
  <h3>Corner predictions</h3>${renderCornerMarkets(currentStatsRows,currentSelection)}
- <h3>Other additional markets</h3>${["Yellow cards (total and team-specific)","Red cards","Shots","Shots on target","First/second-half corners and goal markets"].map(x=>`<div class="market-group"><div class="market-row"><span>${x}</span><strong>Insufficient data</strong></div></div>`).join("")}
+ <h3>Cards, shots and shots on target</h3>${renderStatsMarkets(currentStatsRows,currentSelection)}
  <p class="hint">Corner estimates use available match corner counts from the recent results dataset. Other markets remain unavailable until verified statistics are supported. No values have been invented.</p>`;
 }
 function parseCSV(text){const rows=[];let row=[],field="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}else if(c===","&&!quoted){row.push(field);field="";}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(field);if(row.some(v=>v!==""))rows.push(row);row=[];field="";}else field+=c;}if(field.length||row.length){row.push(field);rows.push(row);}const headers=rows.shift()||[];return rows.map(values=>{const obj={};headers.forEach((h,i)=>obj[h]=values[i]??"");return obj;});}
